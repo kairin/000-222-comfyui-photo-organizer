@@ -1,0 +1,10 @@
+[project]
+name = "photo-organizer"
+version = "0.1.0"
+description = "Group photos by visual similarity with preview and apply in ComfyUI."
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["aiohttp", "numpy", "Pillow", "torch"]
+
+[project.optional-dependencies]
+tensorrt = ["tensorrt>=10.13,<11"]
