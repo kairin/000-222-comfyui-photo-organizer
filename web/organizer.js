@@ -16,6 +16,7 @@ const modeNever = 2;
 const modeBypass = 4;
 const uploadingOrganizers = new Set();
 const previewPanels = new WeakMap();
+const progressNodes = new WeakMap();
 const runningPreviews = new Map();
 const photoCount = new Intl.NumberFormat();
 const chooseFolderHint = "Start with Choose local folder… and select a folder with images.";
@@ -112,7 +113,7 @@ function addProgressPanel(node, name, label, hidden = false) {
   node.addDOMWidget(name, "custom", panel, {
     serialize: false, hideInPanel: true, getMinHeight: () => 76,
   });
-  return function render(title, detail, count = 0, total = null) {
+  const render = function (title, detail, count = 0, total = null) {
     panel.hidden = false;
     heading.textContent = title;
     hint.textContent = detail;
@@ -123,6 +124,8 @@ function addProgressPanel(node, name, label, hidden = false) {
       bar.setAttribute("aria-label", title);
     }
   };
+  render.panel = panel;
+  return render;
 }
 
 function showPreviewProgress({ detail }) {
@@ -381,6 +384,15 @@ app.registerExtension({
   },
   nodeCreated(node) {
     const type = node.comfyClass ?? node.type;
+    if (type === "PhotoOrganizerProgress") {
+      const transfer = addProgressPanel(node, "transfer", "Local photo transfer");
+      const preview = addProgressPanel(node, "preview", "Photo preview progress", true);
+      transfer("Waiting for folder", "Choose a folder in the connected organizer.");
+      progressNodes.set(node, { transfer, preview });
+      const size = node.computeSize();
+      node.setSize([Math.max(node.size[0], 350), Math.max(size[1], 220)]);
+      return;
+    }
     if (type === dinoLoaderType) {
       const mode = node.widgets?.find(widget => widget.name === "use_default_engine");
       const engine = node.widgets?.find(widget => widget.name === "engine");
@@ -474,7 +486,11 @@ app.registerExtension({
     const onConfigure = node.onConfigure;
     node.onConfigure = function (...args) {
       const result = onConfigure?.apply(this, args);
-      queueMicrotask(refreshFolderHint);
+      queueMicrotask(() => {
+        refreshFolderHint();
+        const size = this.computeSize();
+        if (this.size[1] < size[1]) this.setSize([this.size[0], size[1]]);
+      });
       return result;
     };
 
@@ -693,9 +709,19 @@ app.registerExtension({
         transferInProgress = false;
       }
     }, { serialize: false });
-    const showProgress = addProgressPanel(node, "local_photo_transfer", "Local photo transfer");
-    const showPreview = addProgressPanel(node, "photo_organizer_preview", "Photo preview progress", true);
+    const transferPanel = addProgressPanel(node, "local_photo_transfer", "Local photo transfer");
+    const previewPanel = addProgressPanel(node, "photo_organizer_preview", "Photo preview progress", true);
+    function mirrorProgress(panel, kind, ...args) {
+      const displays = (node.getOutputNodes?.(0) ?? []).map(target => progressNodes.get(target)).filter(Boolean);
+      panel(...args);
+      panel.panel.hidden = displays.length > 0;
+      for (const display of displays) display[kind](...args);
+    }
+    const showProgress = (...args) => mirrorProgress(transferPanel, "transfer", ...args);
+    const showPreview = (...args) => mirrorProgress(previewPanel, "preview", ...args);
     previewPanels.set(node, { folder, render: showPreview, refreshLocalPreviewHint });
     refreshFolderHint();
+    const size = node.computeSize();
+    if (node.size[1] < size[1]) node.setSize([node.size[0], size[1]]);
   },
 });

@@ -109,12 +109,28 @@ class PhotoFolderOrganizer:
         return send
 
 
+class PhotoOrganizerProgress:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"groups": ("STRING", {"forceInput": True})}}
+
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("groups",)
+    FUNCTION = "show"
+    CATEGORY = "image/organize"
+
+    def show(self, groups):
+        return (groups,)
+
+
 WEB_DIRECTORY = "./web"
 NODE_CLASS_MAPPINGS = {
     "PhotoFolderOrganizer": PhotoFolderOrganizer,
     "PhotoOrganizerDinoLoader": DinoTensorRTLoader,
+    "PhotoOrganizerProgress": PhotoOrganizerProgress,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "PhotoFolderOrganizer": "Organize Photos by Visual Similarity",
     "PhotoOrganizerDinoLoader": "Load DINOv3 ViT-7B (TensorRT)",
+    "PhotoOrganizerProgress": "Photo Organizer Progress",
 }
