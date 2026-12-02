@@ -41,6 +41,10 @@ the browser was still transferring the folder.
 
 </details>
 
+While Preview runs, the node shows the scan, photo preparation, grouping,
+and contact sheet stages. The preparation counter includes a separate count
+for skipped photos.
+
 Review the contact sheet and group list. A higher similarity threshold
 generally gives tighter groups. **Unmatched** contains photos that did not
 join a group. The Preview report shows the engine and the grouped and

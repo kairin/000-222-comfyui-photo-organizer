@@ -22,7 +22,7 @@ MAX_PREVIEW_GROUPS = 12
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".avif", ".heic", ".heif", ".gif"}
 
 
-def scan_images(root):
+def scan_images(root, status=None):
     paths = []
     errors = []
     for directory, folders, files in os.walk(root, onerror=errors.append):
@@ -39,6 +39,8 @@ def scan_images(root):
             if path.suffix.lower() in PHOTO_EXTENSIONS and not name.startswith(".") and not path.is_symlink():
                 if path.is_file():
                     paths.append(path)
+                    if status is not None and len(paths) % 64 == 0:
+                        status("scanning", found=len(paths))
     return sorted(paths, key=lambda path: (str(path).casefold(), str(path))), [str(error) for error in errors]
 
 
@@ -47,7 +49,7 @@ def signature(path):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def encode_images(paths, root, clip_vision):
+def encode_images(paths, root, clip_vision, status=None):
     encoded = []
     errors = []
     progress = comfy.utils.ProgressBar(len(paths))
@@ -84,11 +86,14 @@ def encode_images(paths, root, clip_vision):
                     errors.append(f"{path.relative_to(root)} — no usable visual embedding")
                     continue
                 encoded.append((path, before, vector / norm))
-        progress.update_absolute(min(start + ENCODE_BATCH, len(paths)), len(paths))
+        done = min(start + ENCODE_BATCH, len(paths))
+        progress.update_absolute(done, len(paths))
+        if status is not None:
+            status("preparing", done=done, total=len(paths), prepared=len(encoded), skipped=len(errors))
     return encoded, errors
 
 
-def group_images(encoded, threshold):
+def group_images(encoded, threshold, status=None):
     if not encoded:
         return []
     vectors = np.stack([item[2] for item in encoded])
@@ -98,6 +103,8 @@ def group_images(encoded, threshold):
     for i, vector in enumerate(vectors):
         if i % 64 == 0:
             comfy.model_management.throw_exception_if_processing_interrupted()
+            if status is not None:
+                status("grouping", done=i, total=len(encoded))
         if groups:
             scores = np.einsum("ij,j->i", centroids[:len(groups)], vector)
             best = int(scores.argmax())
@@ -200,22 +207,28 @@ def move_groups(root, out, groups, encoded):
 
 def organize_images(
     root, clip_vision, similarity, action, local_upload=None, vision_backend="CLIP ViT-H/14",
-    requested_backend=None, engine_selection=None,
+    requested_backend=None, engine_selection=None, status=None,
 ):
     out = root / DESTINATION
     if out.is_symlink() or (out.exists() and not out.is_dir()):
         raise ValueError(f"{DESTINATION} must be a regular folder inside the source.")
 
-    photos, errors = scan_images(root)
+    if status is not None:
+        status("scanning", found=0)
+    photos, errors = scan_images(root, status)
+    if status is not None:
+        status("preparing", done=0, total=len(photos), prepared=0, skipped=0)
     if photos:
         open_encoder = getattr(clip_vision, "open_encoder", None)
         with (open_encoder() if open_encoder else nullcontext(clip_vision)) as encoder:
-            encoded, more_errors = encode_images(photos, root, encoder)
+            encoded, more_errors = encode_images(photos, root, encoder, status)
             del encoder
         errors.extend(more_errors)
     else:
         encoded = []
-    groups = group_images(encoded, similarity)
+    groups = group_images(encoded, similarity, status)
+    if status is not None:
+        status("contact_sheet", prepared=len(encoded))
     preview = make_preview(groups, encoded)
     report = [str(root), f"Similarity threshold: {similarity:.2f}", f"Images evaluated: {len(encoded)}"]
     unmatched = next((len(members) for label, members in groups if label == "Unmatched"), 0)
@@ -252,8 +265,10 @@ def organize_images(
             {"from": source.relative_to(root).as_posix(), "to": target.as_posix()}
             for source, target, _ in plan_groups(Path(), groups, encoded)
         ]
-        return {"ui": {"photo_organizer_plan": [{
+        result = {"ui": {"photo_organizer_plan": [{
             "upload": local_upload, "similarity": similarity, "vision_backend": requested_backend or vision_backend,
             "vision_engine": engine_selection, "moves": plan,
         }]}, "result": result}
+    if status is not None:
+        status("ready", prepared=len(encoded), skipped=len(photos) - len(encoded))
     return result
