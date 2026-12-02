@@ -47,22 +47,31 @@ While Preview runs, the node shows the scan, photo preparation, grouping,
 and contact sheet stages. The preparation counter includes a separate count
 for skipped photos.
 
-Review the contact sheet and group list. A higher similarity threshold
-generally gives tighter groups. **Unmatched** contains photos that did not
-join a group. The Preview report shows the engine and the grouped and
-unmatched counts. Run Preview again after switching engines or changing
-the cutoff.
+Review the contact sheet and group list. The top of the sheet shows the
+closest scores on either side of the cutoff, with example photos. A lower
+cutoff makes it easier to join a group. A higher cutoff requires a closer
+match. The score compares the photo with the group's average visual profile
+at the time it was processed. A photo that starts a group can gain members
+later. **Unmatched** contains photos that end up alone. Run Preview again
+after switching vision engines or changing the cutoff to compare results.
 
 **Apply groups on this computer** asks for confirmation before moving the
 originals. It writes into a dated folder under `By Theme/` and keeps a
 `move-plan.json` there. The browser verifies each destination copy before
 removing its source. After a complete apply, it removes the temporary server
-upload. A failed move keeps that upload available. Use a fresh folder
-selection for each new run.
+upload. A failed move keeps that upload available.
+
+If Apply stops partway through, reopen the workflow and select **Resume
+interrupted move…**. Select the original photo folder that contains `By
+Theme`. Choose the saved run if the browser lists more than one, then confirm.
+The organizer uses the saved groups and counts photos already at their
+destinations. It keeps an original if the destination contains a different
+copy. You can resume without uploading the folder or running Preview again.
 
 The browser keeps write access and the cleanup token in the current tab.
-Refresh or reopen the page and select the folder again to restore that
-access. Abandoned uploads are stored in
+After a reload, select the folder again to restore access. The server copies
+may need administrator cleanup if the cleanup token was lost. Abandoned
+uploads are stored in
 `ComfyUI/input/photo-organizer-uploads/` and can be removed by the server
 administrator after confirming that no jobs use them. Run this workflow on
 a ComfyUI instance you trust because the server receives copies of the photos.
