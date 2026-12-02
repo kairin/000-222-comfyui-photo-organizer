@@ -51,6 +51,12 @@ This example shows Preview preparing 1,256 of 4,060 photos on a DGX Spark.
 
 ![Photo Organizer workflow showing 1,256 of 4,060 photos prepared](docs/preview-progress-4060-photos.png)
 
+The completed Preview shows 4,060 photos prepared and the resulting groups.
+This capture includes a reporting error that displayed a CLIP fallback message
+when DINOv3 was selected. The current report has been corrected.
+
+![Completed Photo Organizer preview with 4,060 photos prepared](docs/preview-complete-4060-photos.png)
+
 Review the contact sheet and group list. The top of the sheet shows the
 closest scores on either side of the cutoff, with example photos. A lower
 cutoff makes it easier to join a group. A higher cutoff requires a closer
@@ -64,6 +70,12 @@ originals. It writes into a dated folder under `By Theme/` and keeps a
 `move-plan.json` there. The browser verifies each destination copy before
 removing its source. After a complete apply, it removes the temporary server
 upload. A failed move keeps that upload available.
+
+During Apply, the progress node shows how many photos have moved. This capture
+shows 242 of 4,060 photos moved on the local computer. The report in this
+capture contains the same corrected backend-label error noted above.
+
+![Photo Organizer workflow moving 242 of 4,060 photos on the local computer](docs/apply-progress-4060-photos.png)
 
 If Apply stops partway through, reopen the workflow and select **Resume
 interrupted move…**. Select the original photo folder that contains `By
@@ -142,13 +154,15 @@ python tools/build_dinov3_engine.py /path/to/dinov3_vit7b16.onnx /path/to/ComfyU
 
 Build and run the engine on the target NVIDIA system. Open the
 [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json),
-leave **Use default engine** on in **Load DINOv3 ViT-7B (TensorRT)** to use
-`ComfyUI/models/photo_organizer/dinov3_vit7b16.plan`. Turn it off to choose
-another installed file. The workflow opens with **Auto (prefer TensorRT)**
-selected. On **Run**, Auto checks whether the configured engine loads on the
-host and matches the DINOv3 inputs and outputs. When it passes, CLIP does not
-load for the organizer. Otherwise Auto uses the selected CLIP Vision model if
-it is installed. The preview report shows which encoder ran.
+and use the **engine** dropdown in **Load DINOv3 ViT-7B (TensorRT)**. If
+`ComfyUI/models/photo_organizer/dinov3_vit7b16.plan` exists, it appears first
+and is selected by default. Choose another entry to use a different engine.
+When the workflow opens, it checks the selected
+engine file. If the file exists and is nonempty, the organizer selects
+**DINOv3 TensorRT** and bypasses CLIP. Otherwise it selects **CLIP ViT-H/14**
+and bypasses DINOv3. Use the organizer's **use_tensorrt** toggle to switch
+between TensorRT and CLIP. The engine is checked for GPU and TensorRT compatibility
+when the workflow runs.
 
 The loader lists `.plan` and `.engine` files under
 `ComfyUI/models/photo_organizer/`, including its subfolders. To use another
@@ -160,8 +174,6 @@ and restart ComfyUI. For example, use an absolute path such as
 organizer_engines:
   photo_organizer: /path/to/engines
 ```
-
-Saved workflows without an engine selection use `dinov3_vit7b16.plan`.
 
 ### 3. What to expect
 
@@ -175,8 +187,7 @@ Saved workflows without an engine selection use `dinov3_vit7b16.plan`.
   the CPU. Total run time also depends on the GPU, image decoding, and folder
   size.
 - **One encoder per run.** Select **DINOv3 TensorRT** or **CLIP ViT-H/14** to
-  fix the backend. The workflow bypasses the other loader. Auto keeps the
-  available loaders connected and requests CLIP only if TensorRT cannot run.
+  choose the backend. The workflow bypasses the other loader.
 
 ![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
 

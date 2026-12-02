@@ -138,14 +138,8 @@ class DinoTensorRTLoader:
         if DEFAULT_ENGINE in engines:
             engines = [DEFAULT_ENGINE, *[engine for engine in engines if engine != DEFAULT_ENGINE]]
         return {"required": {}, "optional": {
-            "use_default_engine": ("BOOLEAN", {
-                "default": True,
-                "label_on": "default",
-                "label_off": "select",
-                "tooltip": f"Use {DEFAULT_ENGINE} from models/{ENGINE_FOLDER}/.",
-            }),
-            "engine": (engines or [DEFAULT_ENGINE], {
-                "tooltip": "Select an engine installed on the ComfyUI host when the default is off.",
+            "engine": (engines or [""], {
+                "tooltip": f"Select an installed engine. {DEFAULT_ENGINE} is listed first when present.",
             }),
         }}
 
@@ -160,5 +154,9 @@ class DinoTensorRTLoader:
         # Resolve the saved selection at runtime so Auto can handle a missing engine.
         return True
 
-    def load(self, use_default_engine=True, engine=None):
-        return (DinoTensorRT(None if use_default_engine else (engine or "")),)
+    def load(self, use_default_engine=None, engine=None):
+        if use_default_engine is True:
+            engine = None
+        elif use_default_engine is False and engine is None:
+            engine = ""
+        return (DinoTensorRT(engine),)

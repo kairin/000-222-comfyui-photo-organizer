@@ -29,6 +29,7 @@ class PhotoFolderOrganizer:
                 "clip_vision": ("CLIP_VISION", {"lazy": True}),
                 "vision_backend": ([cls.CLIP, cls.DINO, cls.AUTO], {"default": cls.CLIP}),
                 "dinov3_vision": ("PHOTO_ORGANIZER_EMBEDDER", {"lazy": True}),
+                "use_tensorrt": ("BOOLEAN", {"default": False, "label_on": "TensorRT", "label_off": "CLIP"}),
             },
             "hidden": {"dynprompt": "DYNPROMPT", "unique_id": "UNIQUE_ID"},
         }
@@ -50,8 +51,11 @@ class PhotoFolderOrganizer:
         return float("nan")
 
     def check_lazy_status(
-        self, clip_vision=None, vision_backend=CLIP, dinov3_vision=None, dynprompt=None, unique_id=None, **kwargs
+        self, clip_vision=None, vision_backend=CLIP, dinov3_vision=None, dynprompt=None, unique_id=None,
+        use_tensorrt=None, **kwargs
     ):
+        if use_tensorrt is not None:
+            vision_backend = self.DINO if use_tensorrt else self.CLIP
         if vision_backend == self.AUTO:
             inputs = dynprompt.get_node(unique_id)["inputs"] if dynprompt is not None else {}
             if dinov3_vision is None and "dinov3_vision" in inputs:
@@ -65,10 +69,12 @@ class PhotoFolderOrganizer:
 
     def organize(
         self, folder, similarity, action, clip_vision=None, vision_backend=CLIP, dinov3_vision=None,
-        dynprompt=None, unique_id=None,
+        dynprompt=None, unique_id=None, use_tensorrt=None,
     ):
         if not folder or not folder.strip():
             raise ValueError(self.FOLDER_REQUIRED)
+        if use_tensorrt is not None:
+            vision_backend = self.DINO if use_tensorrt else self.CLIP
         backend = vision_backend
         if backend == self.AUTO:
             compatible = isinstance(dinov3_vision, DinoTensorRT) and dinov3_vision.is_compatible(dynprompt)
