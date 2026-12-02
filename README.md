@@ -11,11 +11,12 @@ folder selected in the browser.
 1. Clone this repository into your ComfyUI `custom_nodes` directory.
 2. Restart ComfyUI. The default workflow uses the PyTorch, Pillow, NumPy and
    aiohttp dependencies already installed with ComfyUI.
-3. Put a compatible CLIP Vision model in `ComfyUI/models/clip_vision/`. The
-   [starter workflow](workflows/Organize%20Photos%20%28CLIP%29.json) selects
-   `clip_vision_h.safetensors`. For ViT-H/14, download
-   [the IP-Adapter image encoder](https://huggingface.co/h94/IP-Adapter/blob/main/models/image_encoder/model.safetensors)
-   as that name or select a model already installed.
+3. The [starter workflow](workflows/Organize%20Photos%20%28CLIP%29.json)
+   uses OpenCLIP ViT-H/14. Download the
+   [ViT-H/14 vision encoder weights hosted by IP-Adapter](https://huggingface.co/h94/IP-Adapter/blob/main/models/image_encoder/model.safetensors)
+   and save them as `ComfyUI/models/clip_vision/clip_vision_h.safetensors`.
+   If you already have a compatible vision encoder, select its existing
+   filename in **Load CLIP Vision**.
 4. Open the workflow in ComfyUI. The initial test environment used
    ComfyUI 0.47.0 and frontend 1.60.3.
 
