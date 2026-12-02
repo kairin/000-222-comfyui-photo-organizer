@@ -31,9 +31,21 @@ with the action set to **Preview**.
 
 ![File counts and instructions shown during upload](docs/upload-progress.png)
 
+<details>
+<summary>Real-world upload of 10,602 photos</summary>
+
+This capture shows 1,797 of 10,602 photos uploaded to a DGX Spark while
+the browser was still transferring the folder.
+
+![ComfyUI canvas showing the local folder upload at 1,797 of 10,602 photos](docs/upload-progress-10602-photos.png)
+
+</details>
+
 Review the contact sheet and group list. A higher similarity threshold
 generally gives tighter groups. **Unmatched** contains photos that did not
-join a group.
+join a group. The Preview report shows the engine and the grouped and
+unmatched counts. Run Preview again after switching engines or changing
+the cutoff.
 
 **Apply groups on this computer** asks for confirmation before moving the
 originals. It writes into a dated folder under `By Theme/` and keeps a
@@ -113,8 +125,11 @@ Build and run the engine on the target NVIDIA system. Open the
 [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json),
 leave **Use default engine** on in **Load DINOv3 ViT-7B (TensorRT)** to use
 `ComfyUI/models/photo_organizer/dinov3_vit7b16.plan`. Turn it off to choose
-another installed file. Select **DINOv3 TensorRT** in the organizer and run
-**Preview**.
+another installed file. The workflow opens with **Auto (prefer TensorRT)**
+selected. On **Run**, Auto checks whether the configured engine loads on the
+host and matches the DINOv3 inputs and outputs. When it passes, CLIP does not
+load for the organizer. Otherwise Auto uses the selected CLIP Vision model if
+it is installed. The preview report shows which encoder ran.
 
 The loader lists `.plan` and `.engine` files under
 `ComfyUI/models/photo_organizer/`, including its subfolders. To use another
@@ -140,14 +155,18 @@ Saved workflows without an engine selection use `dinov3_vit7b16.plan`.
   GPU and can reduce inference time compared with running the same model on
   the CPU. Total run time also depends on the GPU, image decoding, and folder
   size.
-- **One encoder per run.** Switching backends bypasses the other loader, so the
-  workflow runs only the encoder you selected.
+- **One encoder per run.** Select **DINOv3 TensorRT** or **CLIP ViT-H/14** to
+  fix the backend. The workflow bypasses the other loader. Auto keeps the
+  available loaders connected and requests CLIP only if TensorRT cannot run.
 
 ![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
 
 See the [DINOv3 benchmark and evidence](docs/benchmarks/open-images/README.md)
 for FP32 fidelity checks, DGX Spark timings, and side-by-side results on
-96 and 10,000 Open Images photos.
+96 and 10,000 Open Images photos. The similarity control accepts values from
+0.00 to 0.98. In the 10,000-image benchmark, the cutoff selected for Meta CLS
+was 0.13 when lower values were allowed. ComicBox's patch-mean export used
+0.80. Use these as reference points for Preview on your own photos.
 
 ## Development
 

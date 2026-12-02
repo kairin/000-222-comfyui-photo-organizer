@@ -4,6 +4,9 @@ import { api } from "../../scripts/api.js";
 const photoExtension = /\.(jpe?g|png|webp|bmp|tiff?|avif|heic|heif|gif)$/i;
 const outputFolder = "By Theme";
 const organizerType = "PhotoFolderOrganizer";
+const dinoLoaderType = "PhotoOrganizerDinoLoader";
+const dinoBackend = "DINOv3 TensorRT";
+const autoBackend = "Auto (prefer TensorRT)";
 const uploadRoot = "photo-organizer-uploads";
 const modeAlways = 0;
 const modeNever = 2;
@@ -15,10 +18,11 @@ const waitForUploadHint = "Wait until all photos are uploaded before pressing Ru
 function syncVisionLoaders(node) {
   const backend = node.widgets?.find(widget => widget.name === "vision_backend");
   if (!backend) return;
-  const useDino = backend.value === "DINOv3 TensorRT";
+  const useDino = backend.value === dinoBackend;
+  const useAuto = backend.value === autoBackend;
   for (const [input, type, enabled] of [
     ["clip_vision", "CLIPVisionLoader", !useDino],
-    ["dinov3_vision", "PhotoOrganizerDinoLoader", useDino],
+    ["dinov3_vision", dinoLoaderType, useDino || useAuto],
   ]) {
     const slot = node.findInputSlot(input);
     if (slot < 0) continue;
@@ -26,12 +30,25 @@ function syncVisionLoaders(node) {
     if ((loader?.comfyClass ?? loader?.type) !== type) continue;
     // A loader may also feed another branch or another organizer.
     if (loader.outputs.flatMap(output => output.links ?? []).length !== 1) continue;
-    const mode = enabled ? modeAlways : modeBypass;
+    const model = useAuto && type === "CLIPVisionLoader"
+      ? loader.widgets?.find(widget => widget.name === "clip_name") : undefined;
+    const models = model?.options?.values;
+    // ComfyUI validates every linked loader before resolving lazy inputs.
+    const unavailable = Array.isArray(models) && !models.includes(model.value);
+    const mode = enabled && !unavailable ? modeAlways : modeBypass;
     if (loader.mode !== mode) {
       loader.mode = mode;
       loader.setDirtyCanvas(true, true);
     }
   }
+}
+
+function selectedDinoEngine(node) {
+  const slot = node.findInputSlot("dinov3_vision");
+  const loader = slot >= 0 ? node.getInputNode(slot) : undefined;
+  if ((loader?.comfyClass ?? loader?.type) !== dinoLoaderType) return undefined;
+  if (loader.widgets?.find(widget => widget.name === "use_default_engine")?.value !== false) return null;
+  return loader.widgets?.find(widget => widget.name === "engine")?.value;
 }
 
 function notify(severity, summary, detail) {
@@ -209,6 +226,7 @@ app.registerExtension({
           return false;
         }
       }
+      for (const node of app.graph?.findNodesByType?.(organizerType) ?? []) syncVisionLoaders(node);
       return queuePrompt.apply(this, args);
     };
   },
@@ -217,7 +235,7 @@ app.registerExtension({
   },
   nodeCreated(node) {
     const type = node.comfyClass ?? node.type;
-    if (type === "PhotoOrganizerDinoLoader") {
+    if (type === dinoLoaderType) {
       const mode = node.widgets?.find(widget => widget.name === "use_default_engine");
       const engine = node.widgets?.find(widget => widget.name === "engine");
       if (!mode || !engine) return;
@@ -392,8 +410,11 @@ app.registerExtension({
           "Choose the folder again to preview any photos still outside By Theme.");
         return;
       }
+      const currentBackend = backend?.value ?? "CLIP ViT-H/14";
+      const currentEngine = [dinoBackend, autoBackend].includes(currentBackend) ? selectedDinoEngine(node) : undefined;
       if (!preview || preview.similarity !== Number(similarity.value)
-          || preview.vision_backend !== (backend?.value ?? "CLIP ViT-H/14")) {
+          || preview.vision_backend !== currentBackend
+          || (currentEngine !== undefined && currentEngine !== preview.vision_engine)) {
         notify("info", "Preview the current selection first", "Queue Preview and wait for the contact sheet before applying groups.");
         return;
       }

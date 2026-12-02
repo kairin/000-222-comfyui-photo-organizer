@@ -198,7 +198,10 @@ def move_groups(root, out, groups, encoded):
     return run, moved, errors
 
 
-def organize_images(root, clip_vision, similarity, action, local_upload=None, vision_backend="CLIP ViT-H/14"):
+def organize_images(
+    root, clip_vision, similarity, action, local_upload=None, vision_backend="CLIP ViT-H/14",
+    requested_backend=None, engine_selection=None,
+):
     out = root / DESTINATION
     if out.is_symlink() or (out.exists() and not out.is_dir()):
         raise ValueError(f"{DESTINATION} must be a regular folder inside the source.")
@@ -215,6 +218,17 @@ def organize_images(root, clip_vision, similarity, action, local_upload=None, vi
     groups = group_images(encoded, similarity)
     preview = make_preview(groups, encoded)
     report = [str(root), f"Similarity threshold: {similarity:.2f}", f"Images evaluated: {len(encoded)}"]
+    unmatched = next((len(members) for label, members in groups if label == "Unmatched"), 0)
+    group_count = sum(label != "Unmatched" for label, _ in groups)
+    engine_filename = getattr(clip_vision, "engine_filename", None)
+    report.extend([
+        f"Vision backend: {vision_backend}",
+        f"{len(encoded) - unmatched} images in {group_count} groups · {unmatched} unmatched",
+    ])
+    if engine_filename is not None:
+        report.append(f"TensorRT engine: {engine_filename}")
+    if requested_backend is not None and requested_backend != vision_backend:
+        report.append("Auto used CLIP because it could not open the configured TensorRT engine.")
     if local_upload:
         report.append("Preview only. Use Apply groups on this computer to move the originals.")
     elif action == "Move into theme folders" and groups:
@@ -239,6 +253,7 @@ def organize_images(root, clip_vision, similarity, action, local_upload=None, vi
             for source, target, _ in plan_groups(Path(), groups, encoded)
         ]
         return {"ui": {"photo_organizer_plan": [{
-            "upload": local_upload, "similarity": similarity, "vision_backend": vision_backend, "moves": plan,
+            "upload": local_upload, "similarity": similarity, "vision_backend": requested_backend or vision_backend,
+            "vision_engine": engine_selection, "moves": plan,
         }]}, "result": result}
     return result
