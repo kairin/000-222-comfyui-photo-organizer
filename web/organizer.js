@@ -12,6 +12,9 @@ const modeAlways = 0;
 const modeNever = 2;
 const modeBypass = 4;
 const uploadingOrganizers = new Set();
+const previewPanels = new WeakMap();
+const runningPreviews = new Map();
+const photoCount = new Intl.NumberFormat();
 const chooseFolderHint = "Start with Choose local folder… and select a folder with images.";
 const waitForUploadHint = "Wait until all photos are uploaded before pressing Run.";
 
@@ -81,10 +84,11 @@ async function uploadPhoto(file, name, destination) {
   }
 }
 
-function addTransferProgress(node) {
+function addProgressPanel(node, name, label, hidden = false) {
   const panel = document.createElement("section");
   panel.className = "photo-organizer-transfer-progress";
-  panel.setAttribute("aria-label", "Local photo transfer");
+  panel.setAttribute("aria-label", label);
+  panel.hidden = hidden;
   Object.assign(panel.style, {
     boxSizing: "border-box",
     padding: "6px 9px",
@@ -102,10 +106,11 @@ function addTransferProgress(node) {
   const hint = document.createElement("div");
   hint.setAttribute("role", "status");
   panel.append(heading, bar, hint);
-  node.addDOMWidget("local_photo_transfer", "custom", panel, {
+  node.addDOMWidget(name, "custom", panel, {
     serialize: false, hideInPanel: true, getMinHeight: () => 76,
   });
   return function render(title, detail, count = 0, total = null) {
+    panel.hidden = false;
     heading.textContent = title;
     hint.textContent = detail;
     bar.hidden = total === null;
@@ -115,6 +120,41 @@ function addTransferProgress(node) {
       bar.setAttribute("aria-label", title);
     }
   };
+}
+
+function showPreviewProgress({ detail }) {
+  const { prompt_id, node: nodeId, folder, stage, found, done, total, prepared, skipped } = detail;
+  let panels = runningPreviews.get(prompt_id);
+  let panel = panels?.get(nodeId);
+  if (!panel) {
+    const node = app.graph?.getNodeById?.(nodeId);
+    panel = node && previewPanels.get(node);
+    if (!panel || panel.folder.value !== folder) return;
+    if (!panels) runningPreviews.set(prompt_id, panels = new Map());
+    panels.set(nodeId, panel);
+  }
+  const count = number => photoCount.format(number);
+  switch (stage) {
+    case "scanning":
+      panel.render("Scanning for photos", `${count(found)} found so far`);
+      break;
+    case "preparing":
+      panel.render(`Preparing photos · ${count(done)} of ${count(total)} checked`,
+        `${count(prepared)} prepared · ${count(skipped)} skipped`, done, total || null);
+      break;
+    case "grouping":
+      panel.render(`Grouping photos · ${count(done)} of ${count(total)}`,
+        `${count(total)} prepared for grouping`, done, total);
+      break;
+    case "contact_sheet":
+      panel.render("Building the contact sheet", `${count(prepared)} photos prepared`);
+      break;
+    case "ready":
+      panel.render("Preview ready", `${count(prepared)} prepared · ${count(skipped)} skipped`);
+      panels.delete(nodeId);
+      if (!panels.size) runningPreviews.delete(prompt_id);
+      break;
+  }
 }
 
 async function removeServerCopies(id, token) {
@@ -217,6 +257,18 @@ async function movePhoto(source, directory, name) {
 app.registerExtension({
   name: "PhotoOrganizer.Local",
   setup() {
+    api.addEventListener("photo_organizer.preview_progress", showPreviewProgress);
+    for (const event of ["execution_error", "execution_interrupted", "execution_success"]) {
+      api.addEventListener(event, ({ detail }) => {
+        const panels = runningPreviews.get(detail.prompt_id);
+        if (event !== "execution_success") {
+          for (const panel of panels?.values() ?? []) {
+            panel.render("Preview stopped", "Run Preview again to process the folder.");
+          }
+        }
+        runningPreviews.delete(detail.prompt_id);
+      });
+    }
     const queuePrompt = app.queuePrompt;
     app.queuePrompt = async function (...args) {
       for (const node of uploadingOrganizers) {
@@ -475,7 +527,9 @@ app.registerExtension({
         transferInProgress = false;
       }
     }, { serialize: false });
-    const showProgress = addTransferProgress(node);
+    const showProgress = addProgressPanel(node, "local_photo_transfer", "Local photo transfer");
+    const showPreview = addProgressPanel(node, "photo_organizer_preview", "Photo preview progress", true);
+    previewPanels.set(node, { folder, render: showPreview });
     refreshFolderHint();
   },
 });

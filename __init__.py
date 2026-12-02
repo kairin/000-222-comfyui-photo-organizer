@@ -1,3 +1,8 @@
+from time import monotonic
+
+from comfy_execution.utils import get_executing_context
+from server import PromptServer
+
 from .dinov3 import DinoTensorRT, DinoTensorRTLoader
 from .organizer import organize_images
 from .uploads import resolve_source
@@ -75,7 +80,33 @@ class PhotoFolderOrganizer:
             raise ValueError(f"Connect a loader for {backend}.")
         root, upload_id = resolve_source(folder)
         engine_selection = dinov3_vision.engine if isinstance(dinov3_vision, DinoTensorRT) else None
-        return organize_images(root, encoder, similarity, action, upload_id, backend, vision_backend, engine_selection)
+        progress = self.preview_progress(folder, unique_id) if action == "Preview" or upload_id else None
+        return organize_images(
+            root, encoder, similarity, action, upload_id, backend, vision_backend, engine_selection, progress,
+        )
+
+    @staticmethod
+    def preview_progress(folder, node_id):
+        server = PromptServer.instance
+        context = get_executing_context()
+        client_id = server.client_id
+        if context is None or client_id is None or node_id is None:
+            return None
+        last_stage = None
+        last_update = 0.0
+
+        def send(stage, **counts):
+            nonlocal last_stage, last_update
+            now = monotonic()
+            complete = "done" in counts and counts["done"] == counts.get("total")
+            if stage == last_stage and now - last_update < 0.3 and not complete:
+                return
+            last_stage, last_update = stage, now
+            server.send_sync("photo_organizer.preview_progress", {
+                "prompt_id": context.prompt_id, "node": node_id, "folder": folder, "stage": stage, **counts,
+            }, sid=client_id)
+
+        return send
 
 
 WEB_DIRECTORY = "./web"
