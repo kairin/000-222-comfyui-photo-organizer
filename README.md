@@ -64,24 +64,68 @@ remain in their original locations.
 
 ## Optional DINOv3 TensorRT
 
-Use an NVIDIA GPU with CUDA-enabled PyTorch and
-[a compatible TensorRT Python installation](https://docs.nvidia.com/deeplearning/tensorrt/latest/installing-tensorrt/installing.html)
-in the ComfyUI environment. The TensorRT model uses roughly 13 GB for weights
-in addition to runtime and build overhead. Keep the
-[DINOv3 ViT-7B/16 ONNX graph and external weights](https://huggingface.co/comicbox/dinov3-vit7b16-onnx)
-in the same directory. Review their separate model license before use.
+### 1. What to download
 
-Create `ComfyUI/models/photo_organizer/`, then run the builder using
-ComfyUI's Python. Supply the paths for your installation:
+Meta publishes the original DINOv3 ViT-7B/16 checkpoint as Safetensors shards
+for Transformers. Start there for the model card, architecture, and license.
+[Original DINOv3 model](https://huggingface.co/facebook/dinov3-vit7b16-pretrain-lvd1689m)
+
+The TensorRT builder uses a community ONNX export of that checkpoint. Download
+both files below into the same directory and keep their original names. The
+graph references the weights file by name. Review the model license before use.
+[ONNX export and license](https://huggingface.co/comicbox/dinov3-vit7b16-onnx)
+
+- [`dinov3_vit7b16.onnx`](https://huggingface.co/comicbox/dinov3-vit7b16-onnx/resolve/main/dinov3_vit7b16.onnx)
+  defines the model graph and is about 4 MB.
+- [`dinov3_vit7b16.onnx.data`](https://huggingface.co/comicbox/dinov3-vit7b16-onnx/resolve/main/dinov3_vit7b16.onnx.data)
+  contains the model weights and is about 13 GB.
+
+#### Requirements
+
+| Component | Minimum or planning target | Tested NVIDIA DGX Spark |
+| --- | --- | --- |
+| GPU | NVIDIA CUDA GPU supported by your TensorRT build | GB10 Grace Blackwell |
+| GPU-accessible memory | About 13 GB for weights plus runtime overhead. Plan for about 16 GiB free for inference or 24 GiB available for building the engine. | 128 GB unified memory, shared by CPU and GPU. Linux reported 121.6 GiB total. |
+| Disk space | Plan for at least 30 GB free for the download and generated engine, plus space for the runtime if needed. | 1 TB NVMe SSD. The weights and engine together use about 27 GB. |
+| CUDA and TensorRT | CUDA-enabled PyTorch and a matching TensorRT 10.x Python package, version 10.13 or newer | PyTorch 2.13 with CUDA 13.0, driver 580.196.07, TensorRT 10.13.3.9 |
+| OS and ComfyUI | A platform supported by your TensorRT package and Python 3.10 or newer in the ComfyUI environment | Ubuntu 24.04 on ARM64, Python 3.13, ComfyUI 0.47.0 and frontend 1.60.3 |
+
+The memory figures are planning estimates. The exact amount depends on the
+GPU, TensorRT version, and other models in memory. Use the package that
+matches your CUDA setup. [TensorRT 10.x support matrix](https://docs.nvidia.com/deeplearning/tensorrt/10.x.x/getting-started/support-matrix.html) · [DGX Spark hardware](https://docs.nvidia.com/dgx/dgx-spark/hardware.html)
+
+### 2. What the builder does
+
+TensorRT reads the ONNX graph and its external weights, then compiles them
+into a `.plan` engine for the GPU and TensorRT version you build with.
+ComfyUI loads that engine during Preview, so each run can reuse the result
+of the one-time build. Rebuild the engine if your GPU or TensorRT version
+changes and the engine cannot load. [TensorRT engine compatibility](https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/engine-compatibility.html)
+
+Create `ComfyUI/models/photo_organizer/`. From this repository, use
+ComfyUI's Python to run the builder with your own input and output paths.
 
 ```text
 python tools/build_dinov3_engine.py /path/to/dinov3_vit7b16.onnx /path/to/ComfyUI/models/photo_organizer/dinov3_vit7b16.plan
 ```
 
-Build the engine for the GPU and TensorRT version you will run on. Use
-engines you built yourself from a trusted export.
-Open the [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json)
-to switch between DINOv3 and CLIP. The organizer bypasses the unused loader.
+Build and run the engine on the target NVIDIA system. Open the
+[TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json),
+select **DINOv3 TensorRT**, and run **Preview**.
+
+### 3. What to expect
+
+- **A second way to group photos.** DINOv3 summarizes each photo's visual
+  features in a 4,096-number embedding. The organizer compares those
+  embeddings to group similar images.
+  Compare both backends on the same folder. The useful similarity threshold can
+  differ between CLIP and DINOv3.
+- **GPU inference with a reusable engine.** The engine runs DINOv3 on the NVIDIA
+  GPU and can reduce inference time compared with running the same model on
+  the CPU. Total run time also depends on the GPU, image decoding, and folder
+  size.
+- **One encoder per run.** Switching backends bypasses the other loader, so the
+  workflow runs only the encoder you selected.
 
 ![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
 
