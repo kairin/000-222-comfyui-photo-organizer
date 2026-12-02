@@ -34,11 +34,12 @@ resolutions, and whitening are outside these runs.
 
 | Stage | Elapsed | Evidence |
 | --- | ---: | --- |
-| Download all six original Meta shards with `hf` | 4 min 11 sec across two attempts | [Download timing capture](build/01-hugging-face-download.png) |
-| Load in FP16 and export to ONNX | 115.92 sec | [Export timing capture](build/02-onnx-export.png) |
-| Build the strongly typed TensorRT engine | 38.27 sec | [Engine build timing capture](build/03-tensorrt-build.png) |
+| Download all six original Meta shards with `hf` | 4 min 11 sec across two attempts | <a href="build/01-hugging-face-download.png"><img src="build/01-hugging-face-download.png" alt="Hugging Face download timing output" width="480"></a> |
+| Load in FP16 and export to ONNX | 115.92 sec | <a href="build/02-onnx-export.png"><img src="build/02-onnx-export.png" alt="ONNX export timing and memory output" width="480"></a> |
+| Build the strongly typed TensorRT engine | 38.27 sec | <a href="build/03-tensorrt-build.png"><img src="build/03-tensorrt-build.png" alt="TensorRT build timing and embedding verification" width="480"></a> |
 
-The timing images were captured from the recorded outputs after the run.
+Click a capture to open it at full size. The images show the recorded
+outputs from the run.
 The build used TensorRT 10.13.3.9 and produced a 13,447,283,868-byte plan.
 The [export script](scripts/export_original.py) and [engine builder](../../../tools/build_dinov3_engine.py)
 reproduce the build with your checkpoint and output paths.
