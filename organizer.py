@@ -280,7 +280,7 @@ def organize_images(
     ])
     if engine_filename is not None:
         report.append(f"TensorRT engine: {engine_filename}")
-    if requested_backend is not None and requested_backend != vision_backend:
+    if requested_backend == "Auto (prefer TensorRT)" and vision_backend == "CLIP ViT-H/14":
         report.append("Auto used CLIP because it could not open the configured TensorRT engine.")
     if local_upload:
         report.append("Preview only. Use Apply groups on this computer to move the originals.")

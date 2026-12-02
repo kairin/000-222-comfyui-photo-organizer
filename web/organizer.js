@@ -8,6 +8,7 @@ const moveCompleteName = ".move-complete";
 const localRunName = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z [a-f0-9-]{36}$/;
 const organizerType = "PhotoFolderOrganizer";
 const dinoLoaderType = "PhotoOrganizerDinoLoader";
+const defaultDinoEngine = "dinov3_vit7b16.plan";
 const dinoBackend = "DINOv3 TensorRT";
 const autoBackend = "Auto (prefer TensorRT)";
 const uploadRoot = "photo-organizer-uploads";
@@ -17,6 +18,7 @@ const modeBypass = 4;
 const uploadingOrganizers = new Set();
 const previewPanels = new WeakMap();
 const progressNodes = new WeakMap();
+const backendSelections = new WeakMap();
 const runningPreviews = new Map();
 const photoCount = new Intl.NumberFormat();
 const chooseFolderHint = "Start with Choose local folder… and select a folder with images.";
@@ -25,8 +27,9 @@ const waitForUploadHint = "Wait until all photos are uploaded before pressing Ru
 function syncVisionLoaders(node) {
   const backend = node.widgets?.find(widget => widget.name === "vision_backend");
   if (!backend) return;
-  const useDino = backend.value === dinoBackend;
-  const useAuto = backend.value === autoBackend;
+  const toggle = node.widgets?.find(widget => widget.name === "use_tensorrt");
+  const useDino = toggle ? toggle.value === true : backend.value === dinoBackend;
+  const useAuto = !toggle && backend.value === autoBackend;
   for (const [input, type, enabled] of [
     ["clip_vision", "CLIPVisionLoader", !useDino],
     ["dinov3_vision", dinoLoaderType, useDino || useAuto],
@@ -54,8 +57,33 @@ function selectedDinoEngine(node) {
   const slot = node.findInputSlot("dinov3_vision");
   const loader = slot >= 0 ? node.getInputNode(slot) : undefined;
   if ((loader?.comfyClass ?? loader?.type) !== dinoLoaderType) return undefined;
-  if (loader.widgets?.find(widget => widget.name === "use_default_engine")?.value !== false) return null;
   return loader.widgets?.find(widget => widget.name === "engine")?.value;
+}
+
+async function selectBackendOnLoad(node) {
+  const backend = node.widgets?.find(widget => widget.name === "vision_backend");
+  const toggle = node.widgets?.find(widget => widget.name === "use_tensorrt");
+  const slot = node.findInputSlot("dinov3_vision");
+  const loader = slot >= 0 ? node.getInputNode(slot) : undefined;
+  if (!backend || (loader?.comfyClass ?? loader?.type) !== dinoLoaderType) return;
+  const request = {};
+  backendSelections.set(node, request);
+  const engine = selectedDinoEngine(node);
+  const query = engine === null ? "" : `?engine=${encodeURIComponent(engine ?? "")}`;
+  try {
+    const response = await api.fetchApi(`/photo-organizer/engine-availability${query}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    if (backendSelections.get(node) !== request) return;
+    backend.value = result.available ? dinoBackend : "CLIP ViT-H/14";
+    if (toggle) toggle.value = result.available;
+    syncVisionLoaders(node);
+    node.setDirtyCanvas(true, true);
+  } catch (error) {
+    if (backendSelections.get(node) === request) {
+      notify("warn", "Could not check the TensorRT engine", "Select a vision backend before running the workflow.");
+    }
+  }
 }
 
 function notify(severity, summary, detail) {
@@ -380,7 +408,7 @@ app.registerExtension({
     };
   },
   loadedGraphNode(node) {
-    if ((node.comfyClass ?? node.type) === organizerType) queueMicrotask(() => syncVisionLoaders(node));
+    if ((node.comfyClass ?? node.type) === organizerType) queueMicrotask(() => selectBackendOnLoad(node));
   },
   nodeCreated(node) {
     const type = node.comfyClass ?? node.type;
@@ -394,31 +422,28 @@ app.registerExtension({
       return;
     }
     if (type === dinoLoaderType) {
-      const mode = node.widgets?.find(widget => widget.name === "use_default_engine");
       const engine = node.widgets?.find(widget => widget.name === "engine");
-      if (!mode || !engine) return;
-      const sync = () => {
-        engine.disabled = mode.value !== false;
-        node.setDirtyCanvas?.(true, true);
-      };
-      for (const widget of [mode, engine]) {
-        const onChange = widget.callback;
-        widget.callback = function (...args) {
-          const result = onChange?.apply(this, args);
-          sync();
-          for (const organizer of node.getOutputNodes?.(0) ?? []) {
-            previewPanels.get(organizer)?.refreshLocalPreviewHint();
-          }
-          return result;
-        };
-      }
-      const onConfigure = node.onConfigure;
-      node.onConfigure = function (...args) {
-        const result = onConfigure?.apply(this, args);
-        sync();
+      if (!engine) return;
+      const onChange = engine.callback;
+      engine.callback = function (...args) {
+        const result = onChange?.apply(this, args);
+        for (const organizer of node.getOutputNodes?.(0) ?? []) {
+          backendSelections.delete(organizer);
+          previewPanels.get(organizer)?.refreshLocalPreviewHint();
+        }
         return result;
       };
-      sync();
+      const onConfigure = node.onConfigure;
+      node.onConfigure = function (info, ...args) {
+        const result = onConfigure?.call(this, info, ...args);
+        // Older workflows stored a switch before the engine name.
+        const legacyMode = info?.widgets_values_named?.use_default_engine ?? info?.widgets_values?.[0];
+        if (typeof legacyMode === "boolean") {
+          const savedEngine = info.widgets_values_named?.engine ?? info.widgets_values?.[1];
+          engine.value = legacyMode ? defaultDinoEngine : savedEngine ?? "";
+        }
+        return result;
+      };
       return;
     }
     if (type !== organizerType) return;
@@ -426,11 +451,18 @@ app.registerExtension({
     const action = node.widgets.find(widget => widget.name === "action");
     const similarity = node.widgets.find(widget => widget.name === "similarity");
     const backend = node.widgets.find(widget => widget.name === "vision_backend");
-    for (const widget of [similarity, backend].filter(Boolean)) {
+    const toggle = node.widgets.find(widget => widget.name === "use_tensorrt");
+    if (backend && toggle) {
+      backend.type = "hidden";
+      backend.computeSize = () => [0, -4];
+    }
+    for (const widget of [similarity, backend, toggle].filter(Boolean)) {
       const onChange = widget.callback;
       widget.callback = function (...args) {
+        if (widget === backend || widget === toggle) backendSelections.delete(node);
         const result = onChange?.apply(this, args);
-        if (widget === backend) syncVisionLoaders(node);
+        if (widget === toggle && backend) backend.value = toggle.value ? dinoBackend : "CLIP ViT-H/14";
+        if (widget === backend || widget === toggle) syncVisionLoaders(node);
         refreshLocalPreviewHint();
         return result;
       };

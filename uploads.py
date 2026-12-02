@@ -10,12 +10,24 @@ from aiohttp import web
 import folder_paths
 from server import PromptServer
 
+from .dinov3 import DinoTensorRT
 
 UPLOADS = "photo-organizer-uploads"
 UPLOAD_ID = re.compile(r"[a-f0-9]{32}")
 CLEANUP_TOKEN = re.compile(r"[a-f0-9]{64}")
 MARKER = ".cleanup-digest"
 TOKEN_HEADER = "X-Photo-Organizer-Cleanup"
+
+
+@PromptServer.instance.routes.get("/photo-organizer/engine-availability")
+async def engine_availability(request):
+    engine = request.query.get("engine")
+    try:
+        path = DinoTensorRT(engine).engine_path()
+        available = path.is_file() and path.stat().st_size > 0
+    except (OSError, RuntimeError, ValueError):
+        available = False
+    return web.json_response({"available": available})
 
 
 def upload_root():
