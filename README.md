@@ -82,6 +82,8 @@ engines you built yourself from a trusted export.
 Open the [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json)
 to switch between DINOv3 and CLIP. The organizer bypasses the unused loader.
 
+![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
+
 ## Development
 
 Run the Python syntax check with `python -m compileall -q .` and run
