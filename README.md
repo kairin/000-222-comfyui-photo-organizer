@@ -47,6 +47,10 @@ While Preview runs, the node shows the scan, photo preparation, grouping,
 and contact sheet stages. The preparation counter includes a separate count
 for skipped photos.
 
+This example shows Preview preparing 1,256 of 4,060 photos on a DGX Spark.
+
+![Photo Organizer workflow showing 1,256 of 4,060 photos prepared](docs/preview-progress-4060-photos.png)
+
 Review the contact sheet and group list. The top of the sheet shows the
 closest scores on either side of the cutoff, with example photos. A lower
 cutoff makes it easier to join a group. A higher cutoff requires a closer
