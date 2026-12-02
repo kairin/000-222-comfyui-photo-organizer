@@ -77,7 +77,6 @@ singleton photos as queries.
 | Class-balanced grouping F1 in the workflow range | 52.6% at 0.80 | 31.1% at 0.50 |
 | Class-balanced grouping F1 with lower cutoffs allowed | 52.6% at 0.80 | 66.6% at 0.13 |
 | Pairwise F1 at those wider-range cutoffs | 32.3% | 17.7% |
-| False joins at those wider-range cutoffs | 119,713 | 30,556 |
 | Warm GPU time per image in the 10,000-image run | 98.69 ms | 95.10 ms |
 
 The 0.29 percentage-point nearest-neighbor gap is small. At the current
@@ -87,6 +86,20 @@ had equal weight, while ComicBox still recovered more same-label pairs
 overall. The ratings measure object-label grouping on this dataset.
 Same-event groups, person identity, style, and near-duplicates require
 their own labeled test.
+
+### Grouping errors by cutoff
+
+Parentheses show the ComicBox and Meta-derived cutoffs in that order.
+Each count is a pair of test images.
+
+| Cutoff setting | Pairwise error | ComicBox | Meta-derived |
+| --- | --- | ---: | ---: |
+| Shared 0.80 (0.80 / 0.80) | Same-label pairs missed | 9,065,202 | 11,245,259 |
+| Shared 0.80 (0.80 / 0.80) | Different-label pairs joined | 119,713 | 14 |
+| Workflow range (0.80 / 0.50) | Same-label pairs missed | 9,065,202 | 11,171,610 |
+| Workflow range (0.80 / 0.50) | Different-label pairs joined | 119,713 | 53 |
+| Wider search (0.80 / 0.13) | Same-label pairs missed | 9,065,202 | 10,160,842 |
+| Wider search (0.80 / 0.13) | Different-label pairs joined | 119,713 | 30,556 |
 
 [10,000-image manifest](10000/sample.csv) · [Metrics, per-class results and assignments](10000/results.json) ·
 [Per-image misses and false joins](10000/comparison-misses.csv) ·
@@ -101,17 +114,18 @@ used FP16 weights, a warm-up run, and four timed passes per mode. The
 order changed between passes. CUDA events measured GPU time after
 preprocessing.
 
-| Inference mode | Median GPU time / image | Mean cosine to FP16 eager |
-| --- | ---: | ---: |
-| TensorRT, batch 1 | 94.25 ms | 0.999986 |
-| PyTorch eager, batch 1 | 131.63 ms | 1.000000 |
-| PyTorch SDPA, batch 1 | 127.54 ms | 0.999999 |
-| PyTorch SDPA, batch 8 | 68.94 ms | 0.999999 |
+| Runtime | Batch size | Median GPU time / image | Images / second | Estimated GPU time for 10,000 |
+| --- | ---: | ---: | ---: | ---: |
+| TensorRT | 1 | 94.25 ms | 10.61 | 15 min 42 sec |
+| PyTorch eager | 1 | 131.63 ms | 7.60 | 21 min 56 sec |
+| PyTorch SDPA | 1 | 127.54 ms | 7.84 | 21 min 15 sec |
+| PyTorch SDPA | 8 | 68.94 ms | 14.51 | 11 min 29 sec |
 
 TensorRT reduced batch-1 GPU time by 26.1% versus PyTorch
 SDPA, a 1.35× throughput gain at the same batch size. The
 current TensorRT plan runs one image per enqueue. PyTorch SDPA at batch
-8 achieved higher throughput than that plan.
+8 achieved higher throughput than that plan. The 10,000-image column
+projects the measured throughput over 10,000 images.
 
 Per-image timing divides a full pass by the number of images. The
 values exclude decoding, uploads, model initialization, grouping, and
