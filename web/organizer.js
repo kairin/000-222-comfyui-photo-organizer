@@ -3,6 +3,9 @@ import { api } from "../../scripts/api.js";
 
 const photoExtension = /\.(jpe?g|png|webp|bmp|tiff?|avif|heic|heif|gif)$/i;
 const outputFolder = "By Theme";
+const movePlanName = "move-plan.json";
+const moveCompleteName = ".move-complete";
+const localRunName = /^\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.\d{3}Z [a-f0-9-]{36}$/;
 const organizerType = "PhotoFolderOrganizer";
 const dinoLoaderType = "PhotoOrganizerDinoLoader";
 const dinoBackend = "DINOv3 TensorRT";
@@ -208,9 +211,9 @@ async function writeFile(handle, data) {
   }
 }
 
-async function existingFile(directory, name) {
+async function existingEntry(directory, name, kind = "file") {
   try {
-    return await directory.getFileHandle(name);
+    return await (kind === "file" ? directory.getFileHandle(name) : directory.getDirectoryHandle(name));
   } catch (error) {
     if (error.name === "NotFoundError") return null;
     throw error;
@@ -220,28 +223,39 @@ async function existingFile(directory, name) {
 function verifyPlan(plan, files) {
   const sources = new Set();
   const targets = new Set();
+  const safePart = part => part && !part.startsWith(".") && !/[\\\x00-\x1f]/.test(part);
   for (const move of plan) {
-    if (typeof move.to !== "string") throw new Error("The preview has an invalid destination.");
+    if (typeof move?.to !== "string" || typeof move.from !== "string") {
+      throw new Error("The move plan has an invalid file path.");
+    }
+    const source = move.from.split("/");
     const [group, name, ...extra] = move.to.split("/");
-    if (!files.has(move.from) || sources.has(move.from) || targets.has(move.to.toLowerCase())
-        || !/^(Theme [0-9]{2,}|Unmatched)$/.test(group) || !name || name.startsWith(".")
-        || /[\\\x00-\x1f]/.test(name) || extra.length) {
-      throw new Error("The preview contains an invalid or duplicate file. Preview the folder again.");
+    if ((files && !files.has(move.from)) || sources.has(move.from) || targets.has(move.to.toLowerCase())
+        || source[0] === outputFolder || !source.every(safePart) || !photoExtension.test(source.at(-1))
+        || !/^(Theme [0-9]{2,}|Unmatched)$/.test(group) || !safePart(name) || !photoExtension.test(name) || extra.length) {
+      throw new Error("The move plan contains an invalid or duplicate file.");
+    }
+    if ((move.size !== undefined || move.lastModified !== undefined)
+        && !(Number.isSafeInteger(move.size) && move.size >= 0 && Number.isSafeInteger(move.lastModified))) {
+      throw new Error("The move plan has invalid photo details.");
     }
     sources.add(move.from);
     targets.add(move.to.toLowerCase());
   }
 }
 
-async function movePhoto(source, directory, name) {
+async function movePhoto(source, directory, name, resume = false) {
   const file = await source.handle.getFile();
   if (file.lastModified !== source.original.lastModified || file.size !== source.original.size
       || !await sameContents(file, source.original)) {
     throw new Error("The photo changed after upload.");
   }
-  let target = await existingFile(directory, name);
+  let target = await existingEntry(directory, name);
   if (!target) {
     target = await directory.getFileHandle(name, { create: true });
+    await writeFile(target, file);
+  } else if (resume && file.size > 0 && (await target.getFile()).size === 0) {
+    // An interruption after creating the destination can leave an empty file.
     await writeFile(target, file);
   }
   const currentHandle = await source.parent.getFileHandle(source.handle.name);
@@ -252,6 +266,86 @@ async function movePhoto(source, directory, name) {
     throw new Error("The original photo or destination changed. The original was kept.");
   }
   await source.parent.removeEntry(source.handle.name);
+}
+
+async function existingPhoto(root, path) {
+  const parts = path.split("/");
+  const name = parts.pop();
+  let parent = root;
+  for (const part of parts) {
+    parent = await existingEntry(parent, part, "directory");
+    if (!parent) return null;
+  }
+  const handle = await existingEntry(parent, name);
+  return handle && { parent, handle, original: await handle.getFile() };
+}
+
+async function savedMoveRuns(root) {
+  const byTheme = await existingEntry(root, outputFolder, "directory");
+  const runs = [];
+  if (!byTheme) return runs;
+  for await (const run of byTheme.values()) {
+    if (run.kind !== "directory" || !localRunName.test(run.name)) continue;
+    if (!(await existingEntry(run, moveCompleteName)) && await existingEntry(run, movePlanName)) runs.push(run);
+  }
+  return runs.sort((a, b) => b.name.localeCompare(a.name));
+}
+
+async function readMovePlan(run) {
+  const file = await (await run.getFileHandle(movePlanName)).getFile();
+  const saved = JSON.parse(await file.text());
+  const prefix = `${outputFolder}/${run.name}/`;
+  if (!Array.isArray(saved) || !saved.length || saved.some(move => !move?.to?.startsWith?.(prefix))) {
+    throw new Error("The saved plan does not match this local move folder.");
+  }
+  const moves = saved.map(move => ({ ...move, to: move.to.slice(prefix.length) }));
+  verifyPlan(moves);
+  return moves;
+}
+
+function withMoveLock(run, work) {
+  if (!navigator.locks) return work();
+  return navigator.locks.request(`photo-organizer-move:${run.name}`, { ifAvailable: true }, lock => {
+    if (!lock) throw new Error("This move is already open in another tab.");
+    return work();
+  });
+}
+
+async function moveLocalPhotos(directory, run, moves, showProgress, files) {
+  let moved = 0, alreadyMoved = 0;
+  const errors = [];
+  const title = files ? "Moving photos on this computer" : "Resuming local move";
+  showProgress(title, `0 of ${moves.length} checked`, 0, moves.length);
+  for (const [index, move] of moves.entries()) {
+    try {
+      const [label, name] = move.to.split("/");
+      const source = files ? files.get(move.from) : await existingPhoto(directory, move.from);
+      if (source) {
+        if (move.size !== undefined
+            && (source.original.size !== move.size || source.original.lastModified !== move.lastModified)) {
+          throw new Error("The original changed since the move was planned. It was kept.");
+        }
+        const group = await run.getDirectoryHandle(label, { create: true });
+        await movePhoto(source, group, name, !files);
+        moved++;
+      } else {
+        const group = await existingEntry(run, label, "directory");
+        const target = group && await existingEntry(group, name);
+        const size = target && (await target.getFile()).size;
+        if (!target || (move.size === undefined ? size === 0 : size !== move.size)) {
+          throw new Error("The original is missing and the saved destination could not be verified.");
+        }
+        alreadyMoved++;
+      }
+    } catch (error) {
+      errors.push(`${move.from} — ${error.message}`);
+    }
+    const done = moved + alreadyMoved;
+    const failures = errors.length ? ` · ${errors.length} need attention` : "";
+    showProgress(title, `${done} of ${moves.length} moved${failures}`, index + 1, moves.length);
+  }
+  if (!errors.length) await writeFile(await run.getFileHandle(moveCompleteName, { create: true }), "complete\n");
+  return { moved, alreadyMoved, errors };
 }
 
 app.registerExtension({
@@ -295,12 +389,17 @@ app.registerExtension({
         engine.disabled = mode.value !== false;
         node.setDirtyCanvas?.(true, true);
       };
-      const onChange = mode.callback;
-      mode.callback = function (...args) {
-        const result = onChange?.apply(this, args);
-        sync();
-        return result;
-      };
+      for (const widget of [mode, engine]) {
+        const onChange = widget.callback;
+        widget.callback = function (...args) {
+          const result = onChange?.apply(this, args);
+          sync();
+          for (const organizer of node.getOutputNodes?.(0) ?? []) {
+            previewPanels.get(organizer)?.refreshLocalPreviewHint();
+          }
+          return result;
+        };
+      }
       const onConfigure = node.onConfigure;
       node.onConfigure = function (...args) {
         const result = onConfigure?.apply(this, args);
@@ -315,28 +414,52 @@ app.registerExtension({
     const action = node.widgets.find(widget => widget.name === "action");
     const similarity = node.widgets.find(widget => widget.name === "similarity");
     const backend = node.widgets.find(widget => widget.name === "vision_backend");
-    if (backend) {
-      const onChange = backend.callback;
-      backend.callback = function (...args) {
+    for (const widget of [similarity, backend].filter(Boolean)) {
+      const onChange = widget.callback;
+      widget.callback = function (...args) {
         const result = onChange?.apply(this, args);
-        syncVisionLoaders(node);
+        if (widget === backend) syncVisionLoaders(node);
+        refreshLocalPreviewHint();
         return result;
       };
     }
     const onConnectionsChange = node.onConnectionsChange;
     node.onConnectionsChange = function (...args) {
       const result = onConnectionsChange?.apply(this, args);
-      queueMicrotask(() => syncVisionLoaders(this));
+      queueMicrotask(() => {
+        syncVisionLoaders(this);
+        refreshLocalPreviewHint();
+      });
       return result;
     };
     let selection, preview, transferInProgress = false;
 
+    function hasCurrentPreview() {
+      const currentBackend = backend?.value ?? "CLIP ViT-H/14";
+      const currentEngine = [dinoBackend, autoBackend].includes(currentBackend) ? selectedDinoEngine(node) : undefined;
+      return preview && preview.similarity === Number(similarity.value)
+        && preview.vision_backend === currentBackend
+        && (currentEngine === undefined || currentEngine === preview.vision_engine);
+    }
+
+    function refreshLocalPreviewHint() {
+      if (transferInProgress || !preview || selection?.applied || folder.value !== selection?.destination) return false;
+      if (!hasCurrentPreview()) {
+        showProgress("Preview settings changed", "Press Run again to review the new groups.");
+      } else if (preview.moves.length) {
+        showProgress("Run complete", "Review the groups, then select Apply groups on this computer.");
+      } else {
+        showProgress("Run complete", "No photos to move. Check the preview report.");
+      }
+      return true;
+    }
+
     function refreshFolderHint() {
-      if (transferInProgress) return;
+      if (transferInProgress || refreshLocalPreviewHint()) return;
       const location = folder.value?.trim();
       if (!location) showProgress("Choose a folder", chooseFolderHint);
       else if (!selection && location.startsWith(`${uploadRoot}/`)) {
-        showProgress("Choose the local folder again", chooseFolderHint);
+        showProgress("Restore local folder access", "Choose the local folder again, or select Resume interrupted move…");
       } else {
         showProgress("Ready to preview", "Press Run to review the groups.");
       }
@@ -371,6 +494,26 @@ app.registerExtension({
         notify("warn", "Local photos moved. Server cleanup pending.",
           `${error.message} Click Apply groups on this computer again to retry cleanup.`);
         return false;
+      }
+    }
+
+    async function finishLocalMove(directory, run, total, { moved, alreadyMoved, errors }) {
+      const done = moved + alreadyMoved;
+      if (errors.length) {
+        showProgress(`${done} of ${total} photos moved`, "Resolve the reported issue, then select Resume interrupted move…");
+        notify("warn", `${errors.length} photos need attention`, errors[0]);
+        return;
+      }
+      const destination = `${directory.name}/${outputFolder}/${run.name}`;
+      if (selection?.runName === run.name && await directory.isSameEntry(selection.directory)) {
+        selection.cleanupPending = true;
+        showProgress(`${done} of ${total} photos moved`, "Removing the temporary server copies…", total, total);
+        if (!(await cleanAppliedUpload())) return;
+        showProgress("Move complete · server copies removed", `${done} photos in ${outputFolder}.`);
+        notify("success", "Local move complete", `${destination} · server copies removed.`);
+      } else {
+        showProgress("Move complete", `${done} photos in ${outputFolder}.`);
+        notify("success", "Local move complete", destination);
       }
     }
 
@@ -430,7 +573,10 @@ app.registerExtension({
     const onExecuted = node.onExecuted;
     node.onExecuted = function (output, ...args) {
       const plan = output?.photo_organizer_plan?.[0];
-      if (selection && !selection.applied && selection.id === plan?.upload) preview = plan;
+      if (selection && !selection.applied && selection.id === plan?.upload && Array.isArray(plan.moves)) {
+        preview = plan;
+        refreshLocalPreviewHint();
+      }
       return onExecuted?.call(this, output, ...args);
     };
 
@@ -462,11 +608,7 @@ app.registerExtension({
           "Choose the folder again to preview any photos still outside By Theme.");
         return;
       }
-      const currentBackend = backend?.value ?? "CLIP ViT-H/14";
-      const currentEngine = [dinoBackend, autoBackend].includes(currentBackend) ? selectedDinoEngine(node) : undefined;
-      if (!preview || preview.similarity !== Number(similarity.value)
-          || preview.vision_backend !== currentBackend
-          || (currentEngine !== undefined && currentEngine !== preview.vision_engine)) {
+      if (!hasCurrentPreview()) {
         notify("info", "Preview the current selection first", "Queue Preview and wait for the contact sheet before applying groups.");
         return;
       }
@@ -483,43 +625,21 @@ app.registerExtension({
           throw new Error("Write access to the folder is required.");
         }
         if (!window.confirm(`Move ${plan.moves.length} photos into By Theme inside "${directory.name}"?`)) return;
-        const total = plan.moves.length;
-        showProgress("Moving photos on this computer", `0 of ${total} moved`, 0, total);
         const byTheme = await directory.getDirectoryHandle(outputFolder, { create: true });
         const runName = new Date().toISOString().replaceAll(":", "-") + " " + crypto.randomUUID();
         const run = await byTheme.getDirectoryHandle(runName, { create: true });
-        const manifest = await run.getFileHandle("move-plan.json", { create: true });
-        await writeFile(manifest, JSON.stringify(plan.moves.map(({ from, to }) => ({
-          from, to: `${outputFolder}/${runName}/${to}`,
-        })), null, 2) + "\n");
-        selection.applied = true;
-        preview = undefined;
-        let moved = 0;
-        const errors = [];
-        for (const move of plan.moves) {
-          try {
-            const [label, name] = move.to.split("/");
-            const group = await run.getDirectoryHandle(label, { create: true });
-            await movePhoto(selection.files.get(move.from), group, name);
-            moved++;
-          } catch (error) {
-            errors.push(`${move.from} — ${error.message}`);
-          }
-          const failures = errors.length ? ` · ${errors.length} failed` : "";
-          showProgress("Moving photos on this computer", `${moved} of ${total} moved${failures}`, moved + errors.length, total);
-        }
-        if (errors.length) {
-          showProgress(`${moved} of ${total} photos moved`, "Some moves failed. The server copies are still available.");
-          notify("warn", `Moved ${moved} of ${plan.moves.length} local photos`, errors[0]);
-        } else {
-          selection.cleanupPending = true;
-          showProgress(`${moved} of ${total} photos moved`, "Removing the temporary server copies…", total, total);
-          if (await cleanAppliedUpload()) {
-            showProgress(`${moved} of ${total} photos moved · server copies removed`, chooseFolderHint);
-            notify("success", `Moved ${moved} of ${plan.moves.length} local photos`,
-              `${directory.name}/${outputFolder}/${runName} · server copies removed.`);
-          }
-        }
+        await withMoveLock(run, async () => {
+          const manifest = await run.getFileHandle(movePlanName, { create: true });
+          await writeFile(manifest, JSON.stringify(plan.moves.map(({ from, to }) => {
+            const { size, lastModified } = selection.files.get(from).original;
+            return { from, to: `${outputFolder}/${runName}/${to}`, size, lastModified };
+          }), null, 2) + "\n");
+          selection.applied = true;
+          selection.runName = run.name;
+          preview = undefined;
+          const result = await moveLocalPhotos(directory, run, plan.moves, showProgress, selection.files);
+          await finishLocalMove(directory, run, plan.moves.length, result);
+        });
       } catch (error) {
         showProgress("Could not apply groups", error.message);
         notify("error", "Could not apply the local move plan", error.message);
@@ -527,9 +647,55 @@ app.registerExtension({
         transferInProgress = false;
       }
     }, { serialize: false });
+
+    node.addWidget("button", "Resume interrupted move…", null, async () => {
+      if (transferInProgress) {
+        notify("info", "Local folder operation in progress", "Wait for the upload or move to finish.");
+        return;
+      }
+      if (!window.isSecureContext || typeof window.showDirectoryPicker !== "function") {
+        notify("info", "Local folder access needs Chrome or Edge", "Open ComfyUI on localhost or over trusted HTTPS.");
+        return;
+      }
+      transferInProgress = true;
+      try {
+        const directory = await window.showDirectoryPicker({ mode: "readwrite" });
+        const runs = await savedMoveRuns(directory);
+        if (!runs.length) {
+          notify("info", "No saved moves to resume", "Choose the original photo folder that contains By Theme.");
+          return;
+        }
+        let run = runs[0];
+        if (runs.length > 1) {
+          const choices = runs.map((entry, index) => `${index + 1}. ${entry.name}`).join("\n");
+          const choice = window.prompt(`Choose a saved move by number:\n${choices}`, "1");
+          if (choice === null) return;
+          run = runs[Number(choice) - 1];
+          if (!run) throw new Error("Choose a number from the list of saved moves.");
+        }
+        await withMoveLock(run, async () => {
+          if (await existingEntry(run, moveCompleteName)) {
+            notify("info", "Move already complete", `${outputFolder}/${run.name}`);
+            return;
+          }
+          const moves = await readMovePlan(run);
+          const olderPlan = moves.some(move => move.size === undefined)
+            ? "\nThis older plan uses the photos currently at its saved source paths." : "";
+          if (!window.confirm(`Resume the saved move for ${moves.length} photos in "${directory.name}"?\n${outputFolder}/${run.name}${olderPlan}`)) return;
+          const result = await moveLocalPhotos(directory, run, moves, showProgress);
+          await finishLocalMove(directory, run, moves.length, result);
+        });
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        showProgress("Could not resume move", error.message);
+        notify("error", "Could not resume the local move", error.message);
+      } finally {
+        transferInProgress = false;
+      }
+    }, { serialize: false });
     const showProgress = addProgressPanel(node, "local_photo_transfer", "Local photo transfer");
     const showPreview = addProgressPanel(node, "photo_organizer_preview", "Photo preview progress", true);
-    previewPanels.set(node, { folder, render: showPreview });
+    previewPanels.set(node, { folder, render: showPreview, refreshLocalPreviewHint });
     refreshFolderHint();
   },
 });

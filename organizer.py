@@ -93,7 +93,7 @@ def encode_images(paths, root, clip_vision, status=None):
     return encoded, errors
 
 
-def group_images(encoded, threshold, status=None):
+def group_images(encoded, threshold, status=None, cutoff_examples=None):
     if not encoded:
         return []
     vectors = np.stack([item[2] for item in encoded])
@@ -108,7 +108,13 @@ def group_images(encoded, threshold, status=None):
         if groups:
             scores = np.einsum("ij,j->i", centroids[:len(groups)], vector)
             best = int(scores.argmax())
-            if scores[best] >= threshold:
+            joins = bool(scores[best] >= threshold)
+            if cutoff_examples is not None:
+                score = float(scores[best])
+                previous = cutoff_examples.get(joins)
+                if previous is None or abs(score - threshold) < abs(previous[2] - threshold):
+                    cutoff_examples[joins] = (i, groups[best][0], score)
+            if joins:
                 groups[best].append(i)
                 sums[best] += vector
                 centroids[best] = sums[best] / np.linalg.norm(sums[best])
@@ -124,29 +130,62 @@ def group_images(encoded, threshold, status=None):
     return result
 
 
-def make_preview(groups, encoded):
+def paste_thumbnail(sheet, draw, path, x, y):
+    try:
+        with Image.open(path) as image:
+            thumb = ImageOps.pad(
+                ImageOps.exif_transpose(image).convert("RGB"),
+                (128, 92),
+                Image.Resampling.LANCZOS,
+                color="#202733",
+            )
+        sheet.paste(thumb, (x, y))
+    except (OSError, ValueError, Image.DecompressionBombError):
+        draw.text((x, y + 28), "Preview unavailable", fill="#a9b5c7")
+
+
+def make_preview(groups, encoded, threshold, cutoff_examples):
     shown = groups[:MAX_PREVIEW_GROUPS]
-    sheet = Image.new("RGB", (560, max(len(shown), 1) * 108 + 16), "#151b24")
+    cutoff_height = 98 + len(cutoff_examples) * 108 if cutoff_examples else 0
+    sheet = Image.new("RGB", (560, cutoff_height + max(len(shown), 1) * 108 + 16), "#151b24")
     draw = ImageDraw.Draw(sheet)
+    if cutoff_examples:
+        draw.rectangle((8, 8, 551, cutoff_height - 4), fill="#202b38", outline="#415065")
+        draw.text((18, 16), f"Similarity cutoff {threshold:.2f}", fill="#f5f7fb")
+        draw.text((18, 33), "Lower cutoff makes joining easier. Higher cutoff requires a closer match.", fill="#cdd7e5")
+        draw.text((18, 49), "Scores compare each photo with the group's average visual profile.", fill="#cdd7e5")
+        draw.text((18, 65), "Closest scores on either side of the cutoff in this run", fill="#cdd7e5")
+        draw.text((18, 83), "Photo being placed", fill="#f5f7fb")
+        draw.text((156, 83), "First photo in best group", fill="#f5f7fb")
+        track_start, track_end = 298, 529
+        cutoff_x = track_start + round((threshold + 1) * (track_end - track_start) / 2)
+        y = 98
+        for joins, (photo, seed, score) in sorted(cutoff_examples.items(), reverse=True):
+            paste_thumbnail(sheet, draw, encoded[photo][0], 18, y)
+            paste_thumbnail(sheet, draw, encoded[seed][0], 156, y)
+            label = "Joined the group" if joins else "Started a new group"
+            color = "#a6e9c2" if joins else "#ffcf94"
+            draw.text((track_start, y + 9), label, fill=color)
+            draw.text((track_start, y + 28), f"Group score {score:.3f}", fill="#f5f7fb")
+            track_y = y + 55
+            draw.line((track_start, track_y, cutoff_x, track_y), fill="#9a744c", width=4)
+            draw.line((cutoff_x, track_y, track_end, track_y), fill="#619c80", width=4)
+            draw.line((cutoff_x, track_y - 9, cutoff_x, track_y + 9), fill="#e6edf6", width=2)
+            score_x = track_start + round((max(-1, min(1, score)) + 1) * (track_end - track_start) / 2)
+            draw.ellipse((score_x - 4, track_y - 4, score_x + 4, track_y + 4), fill=color, outline="#202b38")
+            draw.text((track_start, y + 70), "-1", fill="#cdd7e5")
+            draw.text((track_start + 38, y + 70), "Dot = score   Line = cutoff", fill="#cdd7e5")
+            draw.text((track_end - 5, y + 70), "1", fill="#cdd7e5")
+            y += 108
     if not shown:
         draw.text((16, 18), "No unorganized images found", fill="#f5f7fb")
     for row, (label, members) in enumerate(shown):
-        y = 12 + row * 108
+        y = cutoff_height + 12 + row * 108
         draw.text((15, y + 24), label, fill="#f5f7fb")
         draw.text((15, y + 44), f"{len(members)} images", fill="#a9b5c7")
         for index, member in enumerate(members[:3]):
             x = 142 + 136 * index
-            try:
-                with Image.open(encoded[member][0]) as image:
-                    thumb = ImageOps.pad(
-                        ImageOps.exif_transpose(image).convert("RGB"),
-                        (128, 92),
-                        Image.Resampling.LANCZOS,
-                        color="#202733",
-                    )
-                sheet.paste(thumb, (x, y))
-            except (OSError, ValueError, Image.DecompressionBombError):
-                draw.text((x, y + 28), "Preview unavailable", fill="#a9b5c7")
+            paste_thumbnail(sheet, draw, encoded[member][0], x, y)
     return torch.from_numpy(np.array(sheet)).unsqueeze(0).float().div_(255)
 
 
@@ -226,10 +265,11 @@ def organize_images(
         errors.extend(more_errors)
     else:
         encoded = []
-    groups = group_images(encoded, similarity, status)
+    cutoff_examples = {} if action == "Preview" or local_upload else None
+    groups = group_images(encoded, similarity, status, cutoff_examples)
     if status is not None:
         status("contact_sheet", prepared=len(encoded))
-    preview = make_preview(groups, encoded)
+    preview = make_preview(groups, encoded, similarity, cutoff_examples)
     report = [str(root), f"Similarity threshold: {similarity:.2f}", f"Images evaluated: {len(encoded)}"]
     unmatched = next((len(members) for label, members in groups if label == "Unmatched"), 0)
     group_count = sum(label != "Unmatched" for label, _ in groups)
