@@ -31,25 +31,24 @@ folder selected in the browser.
 | 3. Review | Open the contact sheet and group list. Run Preview again after changing the similarity cutoff or switching engines. | The sheet shows examples near the cutoff. Lower values make it easier to join a group. **Unmatched** lists photos that ended up alone. |
 | 4. Apply | Select **Apply groups on this computer** and confirm the move. | Photos go into a dated folder under `By Theme/` with a `move-plan.json`. The browser verifies each copy before removing its original and clears the server upload when all moves succeed. |
 
-The current workflow shows upload progress in a separate node. In this
-capture, 2,222 of 7,486 photos have uploaded.
+<details>
+<summary>Upload and preparation of 7,486 photos</summary>
+
+**Uploading.** The progress node shows 2,222 of 7,486 photos uploaded.
 
 ![Photo Organizer uploading 2,222 of 7,486 photos with TensorRT selected](docs/preview-complete-4060-photos.png)
 
-<details>
-<summary>Real-world upload of 10,602 photos</summary>
+**Upload complete.** All 7,486 photos are ready to preview.
 
-This capture shows 1,797 of 10,602 photos uploaded to a DGX Spark while
-the browser was still transferring the folder.
+![Photo Organizer showing 7,486 photos ready to preview](docs/upload-complete-7486-photos.png)
 
-![ComfyUI canvas showing the local folder upload at 1,797 of 10,602 photos](docs/upload-progress-10602-photos.png)
+**After pressing Run.** The progress node shows 40 of 7,486 photos checked,
+with 40 prepared and 0 skipped. For a browser upload, this run prepares a
+preview. Use **Apply groups on this computer** to move the originals.
 
-[Read the walkthrough for this screenshot](docs/large-folder-walkthrough.md).
+![Photo Organizer showing 40 of 7,486 photos checked, with 40 prepared and 0 skipped](docs/preparing-7486-photos.png)
 
 </details>
-
-The cutoff score compares a photo with the group's average visual profile at
-the time it was processed. A photo that starts a group can gain members later.
 
 <details>
 <summary>Preview and Apply with 24 demo photos</summary>
@@ -163,28 +162,29 @@ organizer_engines:
   photo_organizer: /path/to/engines
 ```
 
-### 3. What to expect
+### 3. Compare grouping and speed
 
-- **A second way to group photos.** DINOv3 summarizes each photo's visual
-  features in a 4,096-number embedding. The organizer compares those
-  embeddings to group similar images.
-  Compare both backends on the same folder. The useful similarity threshold can
-  differ between CLIP and DINOv3.
-- **GPU inference with a reusable engine.** The engine runs DINOv3 on the NVIDIA
-  GPU and can reduce inference time compared with running the same model on
-  the CPU. Total run time also depends on the GPU, image decoding, and folder
-  size.
-- **One encoder per run.** Select **DINOv3 TensorRT** or **CLIP ViT-H/14** to
-  choose the backend. The workflow bypasses the other loader.
+DINOv3 represents each photo with 4,096 numbers. The organizer compares these
+embeddings to group similar photos. Use **Preview** on the same folder with
+each setting of the **CLIP / TensorRT** toggle. Check the **Vision backend**
+line in **Review group assignments** after each run.
 
-![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
+The similarity control accepts values from 0.00 to 0.98. Adjust the cutoff
+for each engine and compare the contact sheets. In the 10,000-photo benchmark,
+the selected cutoffs were 0.13 for Meta CLS and 0.80 for ComicBox patch mean.
+Both cutoffs came from the wider search on the validation set.
 
+| DINOv3 runtime on DGX Spark | Batch size | Median GPU time per photo |
+| --- | ---: | ---: |
+| TensorRT | 1 | **94.25 ms** |
+| PyTorch SDPA | 1 | 127.54 ms |
+| PyTorch SDPA | 8 | **68.94 ms** |
+
+At batch 1, TensorRT used **26.1% less GPU time per photo** than PyTorch SDPA.
+PyTorch SDPA at batch 8 processed the most photos per second. These timings cover GPU
+inference and exclude decoding, uploads, grouping, and file moves.
 See the [DINOv3 benchmark and evidence](docs/benchmarks/open-images/README.md)
-for FP32 fidelity checks, DGX Spark timings, and side-by-side results on
-96 and 10,000 Open Images photos. The similarity control accepts values from
-0.00 to 0.98. In the 10,000-image benchmark, the cutoff selected for Meta CLS
-was 0.13 when lower values were allowed. ComicBox's patch-mean export used
-0.80. Use these as reference points for Preview on your own photos.
+for the timing method, FP32 fidelity checks, and results from both datasets.
 
 ## Development
 
