@@ -39,6 +39,8 @@ the browser was still transferring the folder.
 
 ![ComfyUI canvas showing the local folder upload at 1,797 of 10,602 photos](docs/upload-progress-10602-photos.png)
 
+[Read the walkthrough for this screenshot](docs/large-folder-walkthrough.md).
+
 </details>
 
 While Preview runs, the node shows the scan, photo preparation, grouping,
