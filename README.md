@@ -24,12 +24,12 @@ folder selected in the browser.
 
 ### Photos on your computer
 
-Open ComfyUI in Chrome or Edge using localhost or a trusted HTTPS address.
-**Choose local folder…** finds images in the folder and its subfolders and
-uploads temporary copies. Wait for **Upload complete**, then press **Run**
-with the action set to **Preview**.
-
-![File counts and instructions shown during upload](docs/upload-progress.png)
+| Step | What to do | What to check |
+| --- | --- | --- |
+| 1. Upload | Open ComfyUI in Chrome or Edge on localhost or a trusted HTTPS address. Select **Choose local folder…** and pick your photo folder. | Wait for **Upload complete**. ComfyUI receives temporary copies of photos in the folder and its subfolders. |
+| 2. Preview | Set **action** to **Preview**, then press **Run**. | The progress node shows scanning, preparation, grouping, and contact sheet creation. It also counts skipped photos. |
+| 3. Review | Open the contact sheet and group list. Run Preview again after changing the similarity cutoff or switching engines. | The sheet shows examples near the cutoff. Lower values make it easier to join a group. **Unmatched** lists photos that ended up alone. |
+| 4. Apply | Select **Apply groups on this computer** and confirm the move. | Photos go into a dated folder under `By Theme/` with a `move-plan.json`. The browser verifies each copy before removing its original and clears the server upload when all moves succeed. |
 
 The current workflow shows upload progress in a separate node. In this
 capture, 2,222 of 7,486 photos have uploaded.
@@ -48,57 +48,46 @@ the browser was still transferring the folder.
 
 </details>
 
-While Preview runs, the node shows the scan, photo preparation, grouping,
-and contact sheet stages. The preparation counter includes a separate count
-for skipped photos.
+The cutoff score compares a photo with the group's average visual profile at
+the time it was processed. A photo that starts a group can gain members later.
 
-This example shows Preview preparing 1,256 of 4,060 photos on a DGX Spark.
+<details>
+<summary>Preview and Apply with 24 demo photos</summary>
 
-![Photo Organizer workflow showing 1,256 of 4,060 photos prepared](docs/preview-progress-4060-photos.png)
+**Preview** prepared 24 photos. The contact sheet shows examples from the
+resulting groups.
 
-Review the contact sheet and group list. The top of the sheet shows the
-closest scores on either side of the cutoff, with example photos. A lower
-cutoff makes it easier to join a group. A higher cutoff requires a closer
-match. The score compares the photo with the group's average visual profile
-at the time it was processed. A photo that starts a group can gain members
-later. **Unmatched** contains photos that end up alone. Run Preview again
-after switching vision engines or changing the cutoff to compare results.
+![Completed Preview showing 24 photos prepared with DINOv3 TensorRT](docs/preview-progress-4060-photos.png)
 
-**Apply groups on this computer** asks for confirmation before moving the
-originals. It writes into a dated folder under `By Theme/` and keeps a
-`move-plan.json` there. The browser verifies each destination copy before
-removing its source. After a complete apply, it removes the temporary server
-upload. A failed move keeps that upload available.
+**Apply** moved all 24 photos into `By Theme` and cleared the temporary
+server upload.
 
-During Apply, the progress node shows how many photos have moved. This capture
-shows 242 of 4,060 photos moved on the local computer. It predates the fix to
-the CLIP fallback message in the report.
+![Completed Apply showing 24 photos moved and the server copies removed](docs/apply-progress-4060-photos.png)
 
-![Photo Organizer workflow moving 242 of 4,060 photos on the local computer](docs/apply-progress-4060-photos.png)
+</details>
 
-If Apply stops partway through, reopen the workflow and select **Resume
-interrupted move…**. Select the original photo folder that contains `By
-Theme`. Choose the saved run if the browser lists more than one, then confirm.
-The organizer uses the saved groups and counts photos already at their
-destinations. It keeps an original if the destination contains a different
-copy. You can resume without uploading the folder or running Preview again.
+#### Resume an interrupted move
 
-The browser keeps write access and the cleanup token in the current tab.
-After a reload, select the folder again to restore access. The server copies
-may need administrator cleanup if the cleanup token was lost. Abandoned
-uploads are stored in
-`ComfyUI/input/photo-organizer-uploads/` and can be removed by the server
-administrator after confirming that no jobs use them. Run this workflow on
-a ComfyUI instance you trust because the server receives copies of the photos.
+| Step | What to do | What to check |
+| --- | --- | --- |
+| 1. Restore access | Reopen the workflow, select **Resume interrupted move…**, and choose the original folder containing `By Theme`. | Select the saved run if the browser lists more than one. |
+| 2. Continue | Confirm the saved move plan. | The organizer counts photos already moved and keeps an original if its destination contains a different copy. Resume uses the saved groups without a fresh upload or Preview. |
+
+If a move fails, the server keeps its temporary copies. After a browser
+reload, abandoned uploads may need administrator cleanup in
+`ComfyUI/input/photo-organizer-uploads/`. Confirm that no jobs use them before
+removal. Use a ComfyUI instance you trust because it receives photo copies.
 
 ### Photos on the server
 
-Enter a path relative to the ComfyUI input directory or an absolute path
-inside an allowed root. To allow additional roots, set
-`PHOTO_ORGANIZER_ROOTS` in the server environment before starting ComfyUI.
-Separate roots with the platform's path separator, a colon on Linux and a
-semicolon on Windows. Server folders start in **Preview** mode. Select
-**Move into theme folders** and run again to organize them on the server.
+| Step | What to do |
+| --- | --- |
+| 1. Select | Enter a path relative to the ComfyUI input directory or an absolute path inside an allowed root. |
+| 2. Preview | Set **action** to **Preview**, press **Run**, and review the proposed groups. |
+| 3. Move | Select **Move into theme folders** and press **Run** again to organize the photos on the server. |
+
+To allow additional roots, set `PHOTO_ORGANIZER_ROOTS` before starting
+ComfyUI. Separate paths with `:` on Linux or `;` on Windows.
 
 The scan skips hidden files, symbolic links and the selected folder's
 existing `By Theme` output. Move plans cover image files. Sidecar files
