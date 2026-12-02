@@ -31,6 +31,11 @@ with the action set to **Preview**.
 
 ![File counts and instructions shown during upload](docs/upload-progress.png)
 
+The current workflow shows upload progress in a separate node. In this
+capture, 2,222 of 7,486 photos have uploaded.
+
+![Photo Organizer uploading 2,222 of 7,486 photos with TensorRT selected](docs/preview-complete-4060-photos.png)
+
 <details>
 <summary>Real-world upload of 10,602 photos</summary>
 
@@ -51,12 +56,6 @@ This example shows Preview preparing 1,256 of 4,060 photos on a DGX Spark.
 
 ![Photo Organizer workflow showing 1,256 of 4,060 photos prepared](docs/preview-progress-4060-photos.png)
 
-The completed Preview shows 4,060 photos prepared and the resulting groups.
-This capture includes a reporting error that displayed a CLIP fallback message
-when DINOv3 was selected. The current report has been corrected.
-
-![Completed Photo Organizer preview with 4,060 photos prepared](docs/preview-complete-4060-photos.png)
-
 Review the contact sheet and group list. The top of the sheet shows the
 closest scores on either side of the cutoff, with example photos. A lower
 cutoff makes it easier to join a group. A higher cutoff requires a closer
@@ -72,8 +71,8 @@ removing its source. After a complete apply, it removes the temporary server
 upload. A failed move keeps that upload available.
 
 During Apply, the progress node shows how many photos have moved. This capture
-shows 242 of 4,060 photos moved on the local computer. The report in this
-capture contains the same corrected backend-label error noted above.
+shows 242 of 4,060 photos moved on the local computer. It predates the fix to
+the CLIP fallback message in the report.
 
 ![Photo Organizer workflow moving 242 of 4,060 photos on the local computer](docs/apply-progress-4060-photos.png)
 
