@@ -53,8 +53,8 @@ F1. The test split scored the chosen cutoff without further tuning.
 | Held-out measure | ComicBox | Meta-derived |
 | --- | ---: | ---: |
 | Nearest-neighbor label matches | 36 / 40 | 37 / 40 |
-| Pairwise F1 in the workflow range | 38.1% at 0.77 | 3.3% at 0.52 |
-| Pairwise F1 with lower cutoffs allowed | 38.1% at 0.77 | 66.5% at 0.11 |
+| Pairwise F1 in the workflow range | **38.1%** at 0.77 | 3.3% at 0.52 |
+| Pairwise F1 with lower cutoffs allowed | 38.1% at 0.77 | **66.5%** at 0.11 |
 | Pairwise F1 at the shared 0.80 cutoff | 35.4% | 0.0% |
 
 [Pilot manifest](96/sample.csv) · [Metrics and assignments](96/results.json) ·
@@ -75,16 +75,18 @@ singleton photos as queries.
 | --- | ---: | ---: |
 | Nearest-neighbor label matches | 7,419 / 7,496 (98.97%) | 7,441 / 7,496 (99.27%) |
 | Queries where only this engine matched | 34 | 56 |
-| Class-balanced grouping F1 in the workflow range | 52.6% at 0.80 | 31.1% at 0.50 |
-| Class-balanced grouping F1 with lower cutoffs allowed | 52.6% at 0.80 | 66.6% at 0.13 |
-| Pairwise F1 at those wider-range cutoffs | 32.3% | 17.7% |
+| Class-balanced grouping F1 in the workflow range | **52.6%** at 0.80 | 31.1% at 0.50 |
+| Class-balanced grouping F1 with lower cutoffs allowed | 52.6% at 0.80 | **66.6%** at 0.13 |
+| Pairwise F1 at those wider-range cutoffs | **32.3%** | 17.7% |
 | Warm GPU time per image in the 10,000-image run | 98.69 ms | 95.10 ms |
 
-The 0.29 percentage-point nearest-neighbor gap is small. At the current
-workflow cutoffs, ComicBox grouped substantially more same-label pairs.
-Allowing a cutoff of 0.13 let the Meta-derived engine lead when each class
-had equal weight, while ComicBox still recovered more same-label pairs
-overall. The ratings measure object-label grouping on this dataset.
+> [!IMPORTANT]
+> The nearest-neighbor gap was **0.29 percentage points**. At workflow
+> cutoffs, ComicBox recovered more same-label pairs. When the lower
+> **0.13 cutoff** was available, the Meta-derived engine led on
+> class-balanced F1. ComicBox still recovered more same-label pairs overall.
+
+The ratings measure object-label grouping on this dataset.
 Same-event groups, person identity, style, and near-duplicates require
 their own labeled test.
 
@@ -99,8 +101,8 @@ Each count is a pair of test images.
 | Shared 0.80 (0.80 / 0.80) | Different-label pairs joined | 119,713 | 14 |
 | Workflow range (0.80 / 0.50) | Same-label pairs missed | 9,065,202 | 11,171,610 |
 | Workflow range (0.80 / 0.50) | Different-label pairs joined | 119,713 | 53 |
-| Wider search (0.80 / 0.13) | Same-label pairs missed | 9,065,202 | 10,160,842 |
-| Wider search (0.80 / 0.13) | Different-label pairs joined | 119,713 | 30,556 |
+| Wider search (0.80 / 0.13) | Same-label pairs missed | **9,065,202** | 10,160,842 |
+| Wider search (0.80 / 0.13) | Different-label pairs joined | 119,713 | **30,556** |
 
 [10,000-image manifest](10000/sample.csv) · [Metrics, per-class results and assignments](10000/results.json) ·
 [Per-image misses and false joins](10000/comparison-misses.csv) ·
@@ -117,16 +119,18 @@ preprocessing.
 
 | Runtime | Batch size | Median GPU time / image | Images / second | Estimated GPU time for 10,000 |
 | --- | ---: | ---: | ---: | ---: |
-| TensorRT | 1 | 94.25 ms | 10.61 | 15 min 42 sec |
+| TensorRT | 1 | **94.25 ms** | 10.61 | 15 min 42 sec |
 | PyTorch eager | 1 | 131.63 ms | 7.60 | 21 min 56 sec |
 | PyTorch SDPA | 1 | 127.54 ms | 7.84 | 21 min 15 sec |
-| PyTorch SDPA | 8 | 68.94 ms | 14.51 | 11 min 29 sec |
+| PyTorch SDPA | 8 | **68.94 ms** | 14.51 | 11 min 29 sec |
 
-TensorRT reduced batch-1 GPU time by 26.1% versus PyTorch
-SDPA, a 1.35× throughput gain at the same batch size. The
-current TensorRT plan runs one image per enqueue. PyTorch SDPA at batch
-8 achieved higher throughput than that plan. The 10,000-image column
-projects the measured throughput over 10,000 images.
+> [!NOTE]
+> At **batch 1**, TensorRT used **26.1% less GPU time per image** than
+> PyTorch SDPA, or **1.35× the throughput** at the same batch size.
+> **PyTorch SDPA at batch 8** delivered the highest throughput tested.
+> The TensorRT plan processes one image per enqueue.
+
+The 10,000-image column projects the measured throughput over 10,000 images.
 
 Per-image timing divides a full pass by the number of images. The
 values exclude decoding, uploads, model initialization, grouping, and
@@ -152,29 +156,59 @@ contact sheets from the verified files. Open Images annotations are
 distributed under CC BY 4.0. Photo licenses apply per source image.
 [Open Images annotations and downloads](https://storage.googleapis.com/openimages/web/download_v7.html) · [License terms](https://storage.googleapis.com/openimages/web/factsfigures_v7.html#licenses) · [CVDF image mirror](https://github.com/cvdfoundation/open-images-dataset)
 
-From this benchmark directory, copy either numbered evidence directory
-to a writable work directory. The 10,000-image acquisition script also
-uses the [pilot manifest](96/sample.csv) as its exclusion list. The
-following reproduces the full run from its fixed manifest. Use ComfyUI's
-Python with PyTorch CUDA, NumPy, Pillow, and the TensorRT bindings and
-native libraries available.
+### Steps to reproduce the 10,000-image run
 
-```bash
-cp 96/sample.csv /path/to/work/pilot-manifest.csv
-cp 10000/sample.csv /path/to/work/sample.csv
-python scripts/fetch_manifest.py /path/to/work/sample.csv
-cd /path/to/work
-python /path/to/scripts/run_10000.py \
-    --grouping-source /path/to/scripts/grouping_snapshot.py \
-    --comicbox /path/to/comicbox.plan --meta /path/to/meta.plan \
-    --comfy-url http://127.0.0.1:8188
-python /path/to/scripts/make_contact_sheets.py
-python /path/to/scripts/archive_grouping.py \
-    --grouping-source /path/to/scripts/grouping_snapshot.py
-python /path/to/scripts/render_10000.py
-```
+Start in this benchmark directory. Use ComfyUI's Python with CUDA-enabled
+PyTorch, NumPy, Pillow, and the TensorRT bindings and native libraries.
 
-Use the actual ComfyUI base URL for the queue check. The bundled grouping
+1. **Create a work directory.** Replace the example paths with paths on the
+   computer that runs ComfyUI. Use this benchmark directory's `scripts/`
+   folder for `/path/to/scripts`.
+
+   ```bash
+   mkdir -p /path/to/work
+   ```
+
+2. **Copy the manifests and download the photos.** The full manifest fixes
+   the sample. The pilot manifest records the images excluded from it.
+
+   ```bash
+   cp 96/sample.csv /path/to/work/pilot-manifest.csv
+   cp 10000/sample.csv /path/to/work/sample.csv
+   python scripts/fetch_manifest.py /path/to/work/sample.csv
+   ```
+
+3. **Run both TensorRT engines.** Use the actual ComfyUI base URL for the
+   queue check. Keep the work directory open for the remaining steps.
+
+   ```bash
+   cd /path/to/work
+   python /path/to/scripts/run_10000.py \
+       --grouping-source /path/to/scripts/grouping_snapshot.py \
+       --comicbox /path/to/comicbox.plan --meta /path/to/meta.plan \
+       --comfy-url http://127.0.0.1:8188
+   ```
+
+4. **Generate the contact sheets.**
+
+   ```bash
+   python /path/to/scripts/make_contact_sheets.py
+   ```
+
+5. **Archive the original photos, grouped copies, and per-image misses.**
+
+   ```bash
+   python /path/to/scripts/archive_grouping.py \
+       --grouping-source /path/to/scripts/grouping_snapshot.py
+   ```
+
+6. **Render the side-by-side report.**
+
+   ```bash
+   python /path/to/scripts/render_10000.py
+   ```
+
+The bundled grouping
 snapshot uses the same grouping calculations as the installed organizer.
 The original grouping source and engine fingerprints are recorded with
 the run results where available. For the pilot, use [run_benchmark.py](scripts/run_benchmark.py)
