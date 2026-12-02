@@ -2,6 +2,7 @@ from contextlib import contextmanager
 import mmap
 from pathlib import Path
 from types import SimpleNamespace
+from weakref import ref
 
 from PIL import Image
 import torch
@@ -26,6 +27,12 @@ class DinoTensorRT:
 
     def __init__(self, engine=None):
         self.engine = engine
+        self._compatible_plan = None
+        self._failed_prompt = None
+
+    @property
+    def engine_filename(self):
+        return self.engine or DEFAULT_ENGINE
 
     @staticmethod
     def prepare_image(image):
@@ -36,17 +43,38 @@ class DinoTensorRT:
         left, top = round((width - INPUT_SIZE) / 2), round((height - INPUT_SIZE) / 2)
         return image.crop((left, top, left + INPUT_SIZE, top + INPUT_SIZE))
 
-    @contextmanager
-    def open_encoder(self):
+    def engine_path(self):
         if self.engine is None:
-            plan = Path(folder_paths.models_dir) / ENGINE_FOLDER / DEFAULT_ENGINE
+            plan = Path(folder_paths.models_dir) / ENGINE_FOLDER / self.engine_filename
             if not plan.is_file():
                 raise RuntimeError(f"Install the default DINOv3 engine at {plan}, or select an installed engine.")
-        else:
-            path = folder_paths.get_full_path(ENGINE_FOLDER, self.engine)
-            if not path or Path(path).suffix.lower() not in ENGINE_EXTENSIONS:
-                raise RuntimeError(f"Install {self.engine} in a ComfyUI {ENGINE_FOLDER} model folder.")
-            plan = Path(path)
+            return plan
+        if not self.engine:
+            raise RuntimeError("Select an installed DINOv3 TensorRT engine.")
+        path = folder_paths.get_full_path(ENGINE_FOLDER, self.engine)
+        if not path or Path(path).suffix.lower() not in ENGINE_EXTENSIONS:
+            raise RuntimeError(f"Install {self.engine} in a ComfyUI {ENGINE_FOLDER} model folder.")
+        return Path(path)
+
+    def is_compatible(self, dynprompt=None):
+        if dynprompt is not None and self._failed_prompt is not None and self._failed_prompt() is dynprompt:
+            return False
+        try:
+            plan = self.engine_path()
+            info = plan.stat()
+            key = (plan, info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+            if key != self._compatible_plan:
+                with self.open_encoder():
+                    self._compatible_plan = key
+            return True
+        except (AttributeError, OSError, RuntimeError, ValueError):
+            self._compatible_plan = None
+            self._failed_prompt = ref(dynprompt) if dynprompt is not None else None
+            return False
+
+    @contextmanager
+    def open_encoder(self):
+        plan = self.engine_path()
         device = comfy.model_management.get_torch_device()
         if device.type != "cuda" or torch.version.cuda is None:
             raise RuntimeError("DINOv3 TensorRT requires an NVIDIA GPU and a CUDA-enabled PyTorch installation.")
@@ -128,12 +156,9 @@ class DinoTensorRTLoader:
     DESCRIPTION = "Load a DINOv3 ViT-7B embedding engine built for this NVIDIA GPU."
 
     @classmethod
-    def VALIDATE_INPUTS(cls, use_default_engine=True, engine=None):
-        if use_default_engine or engine is None or engine in folder_paths.get_filename_list(ENGINE_FOLDER):
-            return True
-        return "Select an installed DINOv3 TensorRT engine."
+    def VALIDATE_INPUTS(cls, engine=None):
+        # Resolve the saved selection at runtime so Auto can handle a missing engine.
+        return True
 
     def load(self, use_default_engine=True, engine=None):
-        if not use_default_engine and not engine:
-            raise ValueError("Select an installed DINOv3 TensorRT engine.")
-        return (DinoTensorRT(None if use_default_engine else engine),)
+        return (DinoTensorRT(None if use_default_engine else (engine or "")),)

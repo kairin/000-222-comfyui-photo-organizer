@@ -24,7 +24,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "## Organize photos by visual similarity\n\nFor photos on this computer, click **Choose local folder…**. Wait for the upload, then press **Run** in **Preview** mode. Review the contact sheet before applying.\n\nFor server photos, enter an allowed folder path. **Move into theme folders** applies the groups on the server.\n\n**By Theme** holds grouped files and a move plan. **Unmatched** holds photos that did not join a group.\n\nThe TensorRT option requires an engine built for your NVIDIA GPU. See the installation guide."
+        "## Organize photos by visual similarity\n\nFor photos on this computer, click **Choose local folder…**. Wait for the upload, then press **Run** in **Preview** mode. Review the contact sheet before applying.\n\nFor server photos, enter an allowed folder path. **Move into theme folders** applies the groups on the server.\n\n**By Theme** holds grouped files and a move plan. **Unmatched** holds photos that did not join a group.\n\n**Auto (prefer TensorRT)** checks the configured engine when you run the workflow. Select an installed CLIP Vision model to use if the engine cannot load. Review the preview report to see which encoder ran."
       ],
       "shape": 1
     },
@@ -41,7 +41,7 @@
       ],
       "flags": {},
       "order": 1,
-      "mode": 4,
+      "mode": 0,
       "inputs": [],
       "outputs": [
         {
@@ -109,7 +109,7 @@
         "",
         0.8,
         "Preview",
-        "DINOv3 TensorRT"
+        "Auto (prefer TensorRT)"
       ],
       "shape": 1
     },
