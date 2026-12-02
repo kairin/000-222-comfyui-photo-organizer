@@ -216,7 +216,31 @@ app.registerExtension({
     if ((node.comfyClass ?? node.type) === organizerType) queueMicrotask(() => syncVisionLoaders(node));
   },
   nodeCreated(node) {
-    if ((node.comfyClass ?? node.type) !== organizerType) return;
+    const type = node.comfyClass ?? node.type;
+    if (type === "PhotoOrganizerDinoLoader") {
+      const mode = node.widgets?.find(widget => widget.name === "use_default_engine");
+      const engine = node.widgets?.find(widget => widget.name === "engine");
+      if (!mode || !engine) return;
+      const sync = () => {
+        engine.disabled = mode.value !== false;
+        node.setDirtyCanvas?.(true, true);
+      };
+      const onChange = mode.callback;
+      mode.callback = function (...args) {
+        const result = onChange?.apply(this, args);
+        sync();
+        return result;
+      };
+      const onConfigure = node.onConfigure;
+      node.onConfigure = function (...args) {
+        const result = onConfigure?.apply(this, args);
+        sync();
+        return result;
+      };
+      sync();
+      return;
+    }
+    if (type !== organizerType) return;
     const folder = node.widgets.find(widget => widget.name === "folder");
     const action = node.widgets.find(widget => widget.name === "action");
     const similarity = node.widgets.find(widget => widget.name === "similarity");

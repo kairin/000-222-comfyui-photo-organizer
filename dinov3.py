@@ -10,14 +10,22 @@ import comfy.model_management
 import folder_paths
 
 
-ENGINE_PATH = Path("photo_organizer/dinov3_vit7b16.plan")
+ENGINE_FOLDER = "photo_organizer"
+DEFAULT_ENGINE = "dinov3_vit7b16.plan"
+ENGINE_EXTENSIONS = {".plan", ".engine"}
 INPUT_SIZE = 256
 INPUT_SHAPE = (1, 3, INPUT_SIZE, INPUT_SIZE)
 OUTPUT_SHAPE = (1, 4096)
 
+folder_paths.add_model_folder_path(ENGINE_FOLDER, str(Path(folder_paths.models_dir) / ENGINE_FOLDER))
+folder_paths.folder_names_and_paths[ENGINE_FOLDER][1].update(ENGINE_EXTENSIONS)
+
 
 class DinoTensorRT:
     image_size = INPUT_SIZE
+
+    def __init__(self, engine=None):
+        self.engine = engine
 
     @staticmethod
     def prepare_image(image):
@@ -30,9 +38,15 @@ class DinoTensorRT:
 
     @contextmanager
     def open_encoder(self):
-        plan = Path(folder_paths.models_dir) / ENGINE_PATH
-        if not plan.is_file():
-            raise RuntimeError(f"The DINOv3 TensorRT engine is missing from {plan}.")
+        if self.engine is None:
+            plan = Path(folder_paths.models_dir) / ENGINE_FOLDER / DEFAULT_ENGINE
+            if not plan.is_file():
+                raise RuntimeError(f"Install the default DINOv3 engine at {plan}, or select an installed engine.")
+        else:
+            path = folder_paths.get_full_path(ENGINE_FOLDER, self.engine)
+            if not path or Path(path).suffix.lower() not in ENGINE_EXTENSIONS:
+                raise RuntimeError(f"Install {self.engine} in a ComfyUI {ENGINE_FOLDER} model folder.")
+            plan = Path(path)
         device = comfy.model_management.get_torch_device()
         if device.type != "cuda" or torch.version.cuda is None:
             raise RuntimeError("DINOv3 TensorRT requires an NVIDIA GPU and a CUDA-enabled PyTorch installation.")
@@ -92,7 +106,20 @@ class DinoTensorRT:
 class DinoTensorRTLoader:
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {}}
+        engines = folder_paths.get_filename_list(ENGINE_FOLDER)
+        if DEFAULT_ENGINE in engines:
+            engines = [DEFAULT_ENGINE, *[engine for engine in engines if engine != DEFAULT_ENGINE]]
+        return {"required": {}, "optional": {
+            "use_default_engine": ("BOOLEAN", {
+                "default": True,
+                "label_on": "default",
+                "label_off": "select",
+                "tooltip": f"Use {DEFAULT_ENGINE} from models/{ENGINE_FOLDER}/.",
+            }),
+            "engine": (engines or [DEFAULT_ENGINE], {
+                "tooltip": "Select an engine installed on the ComfyUI host when the default is off.",
+            }),
+        }}
 
     RETURN_TYPES = ("PHOTO_ORGANIZER_EMBEDDER",)
     RETURN_NAMES = ("image_encoder",)
@@ -100,5 +127,13 @@ class DinoTensorRTLoader:
     CATEGORY = "image/organize"
     DESCRIPTION = "Load a DINOv3 ViT-7B embedding engine built for this NVIDIA GPU."
 
-    def load(self):
-        return (DinoTensorRT(),)
+    @classmethod
+    def VALIDATE_INPUTS(cls, use_default_engine=True, engine=None):
+        if use_default_engine or engine is None or engine in folder_paths.get_filename_list(ENGINE_FOLDER):
+            return True
+        return "Select an installed DINOv3 TensorRT engine."
+
+    def load(self, use_default_engine=True, engine=None):
+        if not use_default_engine and not engine:
+            raise ValueError("Select an installed DINOv3 TensorRT engine.")
+        return (DinoTensorRT(None if use_default_engine else engine),)

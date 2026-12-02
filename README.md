@@ -111,7 +111,23 @@ python tools/build_dinov3_engine.py /path/to/dinov3_vit7b16.onnx /path/to/ComfyU
 
 Build and run the engine on the target NVIDIA system. Open the
 [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json),
-select **DINOv3 TensorRT**, and run **Preview**.
+leave **Use default engine** on in **Load DINOv3 ViT-7B (TensorRT)** to use
+`ComfyUI/models/photo_organizer/dinov3_vit7b16.plan`. Turn it off to choose
+another installed file. Select **DINOv3 TensorRT** in the organizer and run
+**Preview**.
+
+The loader lists `.plan` and `.engine` files under
+`ComfyUI/models/photo_organizer/`, including its subfolders. To use another
+folder on the computer running ComfyUI, add it to `extra_model_paths.yaml`
+and restart ComfyUI. For example, use an absolute path such as
+`/path/to/engines`.
+
+```yaml
+organizer_engines:
+  photo_organizer: /path/to/engines
+```
+
+Saved workflows without an engine selection use `dinov3_vit7b16.plan`.
 
 ### 3. What to expect
 
