@@ -1,0 +1,62 @@
+{
+  "input_count": 96,
+  "input_size": [
+    256,
+    256
+  ],
+  "repetitions": 4,
+  "sample_sha256": "89d39141dbddf51695cc5cab99f9e54790e909760cca48a79de23eecae2b909f",
+  "gpu": "NVIDIA GB10",
+  "torch": "2.13.0+cu130",
+  "tensorrt": "10.13.3.9",
+  "setup_seconds_uncontrolled_file_cache": {
+    "TensorRT": 1.0012954030007677,
+    "PyTorch": 2.957444300000134
+  },
+  "modes": {
+    "TensorRT": {
+      "median_ms_per_image": 94.24855550130209,
+      "all_ms_per_image": [
+        94.11709594726562,
+        94.15963745117188,
+        94.3374735514323,
+        94.73362223307292
+      ],
+      "cosine_to_fp16_eager_mean": 0.9999863505363464,
+      "cosine_to_fp16_eager_min": 0.9996939897537231
+    },
+    "PyTorch eager, batch 1": {
+      "median_ms_per_image": 131.63009643554688,
+      "all_ms_per_image": [
+        131.39122517903647,
+        131.67476399739584,
+        131.61820475260416,
+        131.6419881184896
+      ],
+      "cosine_to_fp16_eager_mean": 1.0,
+      "cosine_to_fp16_eager_min": 0.9999998807907104
+    },
+    "PyTorch SDPA, batch 1": {
+      "median_ms_per_image": 127.54117329915364,
+      "all_ms_per_image": [
+        128.63494873046875,
+        127.5796407063802,
+        127.50270589192708,
+        127.23428344726562
+      ],
+      "cosine_to_fp16_eager_mean": 0.9999992251396179,
+      "cosine_to_fp16_eager_min": 0.9999958276748657
+    },
+    "PyTorch SDPA, batch 8": {
+      "median_ms_per_image": 68.93854014078777,
+      "all_ms_per_image": [
+        68.8988749186198,
+        69.02362060546875,
+        68.9509989420573,
+        68.92608133951823
+      ],
+      "cosine_to_fp16_eager_mean": 0.9999992251396179,
+      "cosine_to_fp16_eager_min": 0.9999964833259583
+    }
+  }
+}

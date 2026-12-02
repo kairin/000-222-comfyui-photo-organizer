@@ -1,0 +1,97 @@
+split,image_id,label,same_label_peers,comicbox_group,comicbox_copied_file,comicbox_missed_peers,comicbox_wrong_joins,meta_group,meta_copied_file,meta_missed_peers,meta_wrong_joins
+test,041c3baee925befd,Laptop,0,Unmatched,after-grouping/ComicBox/test/Unmatched/041c3baee925befd.jpg,0,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/041c3baee925befd.jpg,0,0
+validation,07d9514871b2f137,Dog,9,Unmatched,after-grouping/ComicBox/validation/Unmatched/07d9514871b2f137.jpg,9,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/07d9514871b2f137.jpg,9,0
+test,09554693d2ff94c0,Dog,9,Theme 03,after-grouping/ComicBox/test/Theme 03/09554693d2ff94c0.jpg,8,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/09554693d2ff94c0.jpg,9,0
+validation,09c3faff834a3d38,Dog,9,Unmatched,after-grouping/ComicBox/validation/Unmatched/09c3faff834a3d38.jpg,9,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/09c3faff834a3d38.jpg,9,0
+test,0b181999f59775db,Helicopter,0,Unmatched,after-grouping/ComicBox/test/Unmatched/0b181999f59775db.jpg,0,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/0b181999f59775db.jpg,0,0
+validation,0b4e270f5c83a133,Dog,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/0b4e270f5c83a133.jpg,7,5,Unmatched,after-grouping/Meta-derived/validation/Unmatched/0b4e270f5c83a133.jpg,9,0
+test,112f56bfff7c599f,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/112f56bfff7c599f.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/112f56bfff7c599f.jpg,9,0
+validation,133c79c011373d24,Dog,9,Unmatched,after-grouping/ComicBox/validation/Unmatched/133c79c011373d24.jpg,9,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/133c79c011373d24.jpg,9,0
+test,1524b0919466c2f1,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/1524b0919466c2f1.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/1524b0919466c2f1.jpg,9,0
+test,1527c90ef4c52e0f,Flower,0,Unmatched,after-grouping/ComicBox/test/Unmatched/1527c90ef4c52e0f.jpg,0,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/1527c90ef4c52e0f.jpg,0,0
+validation,15b6f84812978db6,Dog,9,Theme 05,after-grouping/ComicBox/validation/Theme 05/15b6f84812978db6.jpg,6,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/15b6f84812978db6.jpg,9,0
+test,15d044562f3a5dd0,Cat,0,Unmatched,after-grouping/ComicBox/test/Unmatched/15d044562f3a5dd0.jpg,0,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/15d044562f3a5dd0.jpg,0,0
+test,1690d5d5bb1ca19a,Dog,9,Theme 04,after-grouping/ComicBox/test/Theme 04/1690d5d5bb1ca19a.jpg,8,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/1690d5d5bb1ca19a.jpg,9,0
+validation,18e4dd6ee19eb947,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/18e4dd6ee19eb947.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/18e4dd6ee19eb947.jpg,9,0
+test,1b3172fff052569c,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/1b3172fff052569c.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/1b3172fff052569c.jpg,9,0
+test,1cf7b6591e1681fe,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/1cf7b6591e1681fe.jpg,0,16,Theme 01,after-grouping/Meta-derived/test/Theme 01/1cf7b6591e1681fe.jpg,8,0
+test,2348bb01eaece32a,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/2348bb01eaece32a.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/2348bb01eaece32a.jpg,9,0
+test,258bb4bd49e63b3a,Guitar,9,Unmatched,after-grouping/ComicBox/test/Unmatched/258bb4bd49e63b3a.jpg,9,0,Theme 02,after-grouping/Meta-derived/test/Theme 02/258bb4bd49e63b3a.jpg,8,0
+validation,2756fb2c2948134a,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/2756fb2c2948134a.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/2756fb2c2948134a.jpg,9,0
+validation,279228f6d7f008e5,Dog,9,Theme 05,after-grouping/ComicBox/validation/Theme 05/279228f6d7f008e5.jpg,6,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/279228f6d7f008e5.jpg,9,0
+validation,2adab7f7f79ae40a,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/2adab7f7f79ae40a.jpg,3,0,Theme 01,after-grouping/Meta-derived/validation/Theme 01/2adab7f7f79ae40a.jpg,6,0
+validation,2c08e140e00f5fdc,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/2c08e140e00f5fdc.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/2c08e140e00f5fdc.jpg,9,0
+test,2d159a14573cf95b,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/2d159a14573cf95b.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/2d159a14573cf95b.jpg,9,0
+validation,305d11c1ebe36d53,Dog,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/305d11c1ebe36d53.jpg,7,5,Unmatched,after-grouping/Meta-derived/validation/Unmatched/305d11c1ebe36d53.jpg,9,0
+validation,3070bed07f1a7adc,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/3070bed07f1a7adc.jpg,3,0,Theme 01,after-grouping/Meta-derived/validation/Theme 01/3070bed07f1a7adc.jpg,6,0
+validation,3680bce5527b2efe,Violin,0,Theme 03,after-grouping/ComicBox/validation/Theme 03/3680bce5527b2efe.jpg,0,7,Unmatched,after-grouping/Meta-derived/validation/Unmatched/3680bce5527b2efe.jpg,0,0
+validation,38b899565f598adc,Motorcycle,0,Unmatched,after-grouping/ComicBox/validation/Unmatched/38b899565f598adc.jpg,0,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/38b899565f598adc.jpg,0,0
+validation,3b217f34eccf84e0,Flower,0,Unmatched,after-grouping/ComicBox/validation/Unmatched/3b217f34eccf84e0.jpg,0,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/3b217f34eccf84e0.jpg,0,0
+test,3c4bd4392a622b2d,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/3c4bd4392a622b2d.jpg,0,16,Theme 03,after-grouping/Meta-derived/test/Theme 03/3c4bd4392a622b2d.jpg,8,0
+test,3c6c6ce8aad32d04,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/3c6c6ce8aad32d04.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/3c6c6ce8aad32d04.jpg,9,0
+validation,3ce9353aae8238b1,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/3ce9353aae8238b1.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/3ce9353aae8238b1.jpg,9,0
+test,415ad32b8064f15c,Dog,9,Theme 01,after-grouping/ComicBox/test/Theme 01/415ad32b8064f15c.jpg,5,21,Unmatched,after-grouping/Meta-derived/test/Unmatched/415ad32b8064f15c.jpg,9,0
+test,475363d16d70a270,Motorcycle,0,Theme 01,after-grouping/ComicBox/test/Theme 01/475363d16d70a270.jpg,0,25,Unmatched,after-grouping/Meta-derived/test/Unmatched/475363d16d70a270.jpg,0,0
+validation,47829d3a0533fa64,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/47829d3a0533fa64.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/47829d3a0533fa64.jpg,9,0
+validation,49800eddc141cf27,Guitar,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/49800eddc141cf27.jpg,7,5,Theme 02,after-grouping/Meta-derived/validation/Theme 02/49800eddc141cf27.jpg,7,0
+test,4b76b35cd4d63ce3,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/4b76b35cd4d63ce3.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/4b76b35cd4d63ce3.jpg,9,0
+validation,4e41f20dc0f29561,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/4e41f20dc0f29561.jpg,3,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/4e41f20dc0f29561.jpg,9,0
+validation,5298fb0064c9d18f,Dog,9,Theme 05,after-grouping/ComicBox/validation/Theme 05/5298fb0064c9d18f.jpg,6,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/5298fb0064c9d18f.jpg,9,0
+test,54dbfdadde0e2fe6,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/54dbfdadde0e2fe6.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/54dbfdadde0e2fe6.jpg,9,0
+test,553e2dbc423f42a2,Dog,9,Theme 01,after-grouping/ComicBox/test/Theme 01/553e2dbc423f42a2.jpg,5,21,Unmatched,after-grouping/Meta-derived/test/Unmatched/553e2dbc423f42a2.jpg,9,0
+test,5886c110a8453d7d,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/5886c110a8453d7d.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/5886c110a8453d7d.jpg,9,0
+validation,5f6e5d6c4fd84327,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/5f6e5d6c4fd84327.jpg,0,1,Theme 03,after-grouping/Meta-derived/validation/Theme 03/5f6e5d6c4fd84327.jpg,8,0
+test,6846362f1886223e,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/6846362f1886223e.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/6846362f1886223e.jpg,9,0
+validation,6e7e04ce669f9898,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/6e7e04ce669f9898.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/6e7e04ce669f9898.jpg,9,0
+validation,6e8138f7e9ced8a7,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/6e8138f7e9ced8a7.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/6e8138f7e9ced8a7.jpg,9,0
+validation,70c56fae91ec8584,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/70c56fae91ec8584.jpg,3,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/70c56fae91ec8584.jpg,9,0
+test,7922a75b9b15d4ff,Dog,9,Theme 01,after-grouping/ComicBox/test/Theme 01/7922a75b9b15d4ff.jpg,5,21,Unmatched,after-grouping/Meta-derived/test/Unmatched/7922a75b9b15d4ff.jpg,9,0
+validation,79f6719e8e20f394,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/79f6719e8e20f394.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/79f6719e8e20f394.jpg,9,0
+test,7af863569ec4a543,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/7af863569ec4a543.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/7af863569ec4a543.jpg,9,0
+validation,7cbacf6911368111,Fire hydrant,0,Theme 02,after-grouping/ComicBox/validation/Theme 02/7cbacf6911368111.jpg,0,10,Unmatched,after-grouping/Meta-derived/validation/Unmatched/7cbacf6911368111.jpg,0,0
+validation,86291eee68f3b6f4,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/86291eee68f3b6f4.jpg,3,0,Theme 01,after-grouping/Meta-derived/validation/Theme 01/86291eee68f3b6f4.jpg,6,0
+validation,8987951815d36f77,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/8987951815d36f77.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/8987951815d36f77.jpg,9,0
+test,8a04068438f7a61f,Dog,9,Theme 04,after-grouping/ComicBox/test/Theme 04/8a04068438f7a61f.jpg,8,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/8a04068438f7a61f.jpg,9,0
+validation,8a2a44b291ef8582,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/8a2a44b291ef8582.jpg,3,0,Theme 01,after-grouping/Meta-derived/validation/Theme 01/8a2a44b291ef8582.jpg,6,0
+test,9370a4b5fdfb8e60,Guitar,9,Unmatched,after-grouping/ComicBox/test/Unmatched/9370a4b5fdfb8e60.jpg,9,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/9370a4b5fdfb8e60.jpg,9,0
+test,94800f5f3373abeb,Boat,9,Theme 01,after-grouping/ComicBox/test/Theme 01/94800f5f3373abeb.jpg,8,24,Unmatched,after-grouping/Meta-derived/test/Unmatched/94800f5f3373abeb.jpg,9,0
+validation,960c9a162b2b56b1,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/960c9a162b2b56b1.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/960c9a162b2b56b1.jpg,9,0
+test,a08879022a39d80e,Guitar,9,Theme 05,after-grouping/ComicBox/test/Theme 05/a08879022a39d80e.jpg,8,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/a08879022a39d80e.jpg,9,0
+test,a37975f2d8eb65d2,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/a37975f2d8eb65d2.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/a37975f2d8eb65d2.jpg,9,0
+validation,a52d7879d01b7465,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/a52d7879d01b7465.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/a52d7879d01b7465.jpg,9,0
+validation,a555d218a3e96740,Cat,0,Theme 03,after-grouping/ComicBox/validation/Theme 03/a555d218a3e96740.jpg,0,7,Unmatched,after-grouping/Meta-derived/validation/Unmatched/a555d218a3e96740.jpg,0,0
+validation,a6d31d4df7e598f0,Pizza,0,Unmatched,after-grouping/ComicBox/validation/Unmatched/a6d31d4df7e598f0.jpg,0,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/a6d31d4df7e598f0.jpg,0,0
+validation,a76339c122dbfce8,Guitar,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/a76339c122dbfce8.jpg,7,5,Unmatched,after-grouping/Meta-derived/validation/Unmatched/a76339c122dbfce8.jpg,9,0
+validation,a7a4e7f7570a7e2a,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/a7a4e7f7570a7e2a.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/a7a4e7f7570a7e2a.jpg,9,0
+test,a7d8e92c01dd4b3c,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/a7d8e92c01dd4b3c.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/a7d8e92c01dd4b3c.jpg,9,0
+test,a7e08e8c16a547b8,Dog,9,Theme 01,after-grouping/ComicBox/test/Theme 01/a7e08e8c16a547b8.jpg,5,21,Unmatched,after-grouping/Meta-derived/test/Unmatched/a7e08e8c16a547b8.jpg,9,0
+validation,ae4bb45def2fcab0,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/ae4bb45def2fcab0.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/ae4bb45def2fcab0.jpg,9,0
+test,affd4eb9f5f9e8b1,Dog,9,Unmatched,after-grouping/ComicBox/test/Unmatched/affd4eb9f5f9e8b1.jpg,9,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/affd4eb9f5f9e8b1.jpg,9,0
+test,b4a3d624b2a819f0,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/b4a3d624b2a819f0.jpg,0,16,Theme 03,after-grouping/Meta-derived/test/Theme 03/b4a3d624b2a819f0.jpg,8,0
+test,b5926c18949a9262,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/b5926c18949a9262.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/b5926c18949a9262.jpg,9,0
+test,b6484c3ee88a9a9b,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/b6484c3ee88a9a9b.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/b6484c3ee88a9a9b.jpg,9,0
+validation,bbc1921cc7fb24fb,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/bbc1921cc7fb24fb.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/bbc1921cc7fb24fb.jpg,9,0
+validation,bc80b847a0985dd4,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/bc80b847a0985dd4.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/bc80b847a0985dd4.jpg,9,0
+validation,be424baacb8e7d39,Dog,9,Theme 05,after-grouping/ComicBox/validation/Theme 05/be424baacb8e7d39.jpg,6,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/be424baacb8e7d39.jpg,9,0
+test,bfe4d671e7471e19,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/bfe4d671e7471e19.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/bfe4d671e7471e19.jpg,9,0
+test,c40fcea8e1868765,Boat,9,Theme 02,after-grouping/ComicBox/test/Theme 02/c40fcea8e1868765.jpg,2,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/c40fcea8e1868765.jpg,9,0
+validation,c431603fbfc7540d,Guitar,9,Theme 04,after-grouping/ComicBox/validation/Theme 04/c431603fbfc7540d.jpg,3,0,Theme 02,after-grouping/Meta-derived/validation/Theme 02/c431603fbfc7540d.jpg,7,0
+test,c9ff67b170fcf77c,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/c9ff67b170fcf77c.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/c9ff67b170fcf77c.jpg,9,0
+validation,cb3bf3a4c2945191,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/cb3bf3a4c2945191.jpg,0,1,Theme 03,after-grouping/Meta-derived/validation/Theme 03/cb3bf3a4c2945191.jpg,8,0
+validation,cf13fbb4095a9431,Bicycle,9,Theme 02,after-grouping/ComicBox/validation/Theme 02/cf13fbb4095a9431.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/cf13fbb4095a9431.jpg,9,0
+test,d2fdb222d43730bc,Dog,9,Theme 01,after-grouping/ComicBox/test/Theme 01/d2fdb222d43730bc.jpg,5,21,Unmatched,after-grouping/Meta-derived/test/Unmatched/d2fdb222d43730bc.jpg,9,0
+validation,d6522c76c152bff0,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/d6522c76c152bff0.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/d6522c76c152bff0.jpg,9,0
+test,d86d03dd0fa4586a,Boat,9,Theme 01,after-grouping/ComicBox/test/Theme 01/d86d03dd0fa4586a.jpg,8,24,Unmatched,after-grouping/Meta-derived/test/Unmatched/d86d03dd0fa4586a.jpg,9,0
+test,dd726269c494b041,Guitar,9,Theme 05,after-grouping/ComicBox/test/Theme 05/dd726269c494b041.jpg,8,0,Theme 02,after-grouping/Meta-derived/test/Theme 02/dd726269c494b041.jpg,8,0
+test,def4eddea9ceed49,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/def4eddea9ceed49.jpg,0,16,Theme 01,after-grouping/Meta-derived/test/Theme 01/def4eddea9ceed49.jpg,8,0
+test,e6c359d79aa701b6,Guitar,9,Theme 01,after-grouping/ComicBox/test/Theme 01/e6c359d79aa701b6.jpg,4,20,Unmatched,after-grouping/Meta-derived/test/Unmatched/e6c359d79aa701b6.jpg,9,0
+test,e82340afea037404,Pizza,0,Unmatched,after-grouping/ComicBox/test/Unmatched/e82340afea037404.jpg,0,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/e82340afea037404.jpg,0,0
+test,ec818b92c27e5cbd,Violin,0,Theme 01,after-grouping/ComicBox/test/Theme 01/ec818b92c27e5cbd.jpg,0,25,Unmatched,after-grouping/Meta-derived/test/Unmatched/ec818b92c27e5cbd.jpg,0,0
+test,ef4e4cbc97dc07d1,Fire hydrant,0,Theme 01,after-grouping/ComicBox/test/Theme 01/ef4e4cbc97dc07d1.jpg,0,25,Unmatched,after-grouping/Meta-derived/test/Unmatched/ef4e4cbc97dc07d1.jpg,0,0
+validation,f0f117684f9dd57e,Guitar,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/f0f117684f9dd57e.jpg,7,5,Theme 02,after-grouping/Meta-derived/validation/Theme 02/f0f117684f9dd57e.jpg,7,0
+validation,f396780361228226,Boat,9,Theme 01,after-grouping/ComicBox/validation/Theme 01/f396780361228226.jpg,0,1,Unmatched,after-grouping/Meta-derived/validation/Unmatched/f396780361228226.jpg,9,0
+test,f57299a55fcb6fd8,Bicycle,9,Theme 01,after-grouping/ComicBox/test/Theme 01/f57299a55fcb6fd8.jpg,0,16,Unmatched,after-grouping/Meta-derived/test/Unmatched/f57299a55fcb6fd8.jpg,9,0
+validation,f70e3e9e09d8f672,Helicopter,0,Theme 01,after-grouping/ComicBox/validation/Theme 01/f70e3e9e09d8f672.jpg,0,10,Unmatched,after-grouping/Meta-derived/validation/Unmatched/f70e3e9e09d8f672.jpg,0,0
+test,f750b4f0ee8b0ace,Dog,9,Theme 03,after-grouping/ComicBox/test/Theme 03/f750b4f0ee8b0ace.jpg,8,0,Unmatched,after-grouping/Meta-derived/test/Unmatched/f750b4f0ee8b0ace.jpg,9,0
+validation,fdd2cebd058a0a43,Dog,9,Theme 03,after-grouping/ComicBox/validation/Theme 03/fdd2cebd058a0a43.jpg,7,5,Unmatched,after-grouping/Meta-derived/validation/Unmatched/fdd2cebd058a0a43.jpg,9,0
+validation,fed5ef790d653fde,Laptop,0,Unmatched,after-grouping/ComicBox/validation/Unmatched/fed5ef790d653fde.jpg,0,0,Unmatched,after-grouping/Meta-derived/validation/Unmatched/fed5ef790d653fde.jpg,0,0

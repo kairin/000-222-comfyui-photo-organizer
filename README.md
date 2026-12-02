@@ -145,6 +145,10 @@ Saved workflows without an engine selection use `dinov3_vit7b16.plan`.
 
 ![DINOv3 TensorRT selected, with the CLIP loader bypassed and a contact sheet of grouped synthetic images](docs/dinov3-tensorrt.png)
 
+See the [DINOv3 benchmark and evidence](docs/benchmarks/open-images/README.md)
+for FP32 fidelity checks, DGX Spark timings, and side-by-side results on
+96 and 10,000 Open Images photos.
+
 ## Development
 
 Run the Python syntax check with `python -m compileall -q .` and run
