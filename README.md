@@ -32,7 +32,7 @@ folder selected in the browser.
 | 4. Apply | Select **Apply groups on this computer** and confirm the move. | Photos go into a dated folder under `By Theme/` with a `move-plan.json`. The browser verifies each copy before removing its original and clears the server upload when all moves succeed. |
 
 <details>
-<summary>Upload and preparation of 7,486 photos</summary>
+<summary>Upload, Preview, and Apply for 7,486 photos</summary>
 
 **Uploading.** The progress node shows 2,222 of 7,486 photos uploaded.
 
@@ -47,6 +47,11 @@ with 40 prepared and 0 skipped. For a browser upload, this run prepares a
 preview. Use **Apply groups on this computer** to move the originals.
 
 ![Photo Organizer showing 40 of 7,486 photos checked, with 40 prepared and 0 skipped](docs/preparing-7486-photos.png)
+
+**Applying groups.** The progress node shows 786 of 7,486 photos moved on
+this computer. The contact sheet is pixelated for privacy.
+
+![Photo Organizer showing 786 of 7,486 photos moved on this computer](docs/applying-7486-photos.png)
 
 </details>
 
