@@ -1,0 +1,87 @@
+{
+  "prompt_id": "90a9ec26-9820-4fe1-a740-28494946b869",
+  "queue_number": 0,
+  "completed": true,
+  "status": "success",
+  "events": [
+    {
+      "event": "execution_start",
+      "time": "2026-12-03T03:14:26.745000+00:00"
+    },
+    {
+      "event": "execution_cached",
+      "time": "2026-12-03T03:14:26.745000+00:00"
+    },
+    {
+      "event": "execution_success",
+      "time": "2026-12-03T03:46:44.520000+00:00"
+    }
+  ],
+  "organizers": {
+    "3": {
+      "vision_backend": "DINOv3 TensorRT",
+      "action": "Move into theme folders",
+      "similarity": 0.89,
+      "requested_engine": "Largest compatible engine",
+      "viewer_reports": [
+        {
+          "viewer": "4",
+          "fields": {
+            "Run scope": "90a9ec26-9820-4fe1-a740-28494946b869/3",
+            "Vision backend": "DINOv3 TensorRT",
+            "Engine selection": "Largest compatible engine",
+            "TensorRT engine": "dinov3_vit7b16_batch32.plan",
+            "Capacity": "32",
+            "Photos discovered": "17340",
+            "Accepted photos": "17340",
+            "Skipped photos": "0",
+            "Submitted photos": "17340",
+            "Rejected vectors": "0",
+            "Calls": "542",
+            "Batch sizes": "32×541, 28×1",
+            "GPU memory": "peak sampled process GPU memory: 13791.0 MiB (7713 valid samples, 0.25 s interval, includes process-resident allocations)"
+          },
+          "group_summary": {
+            "grouped_photos": 10638,
+            "groups": 1091,
+            "unmatched_photos": 6702
+          }
+        }
+      ],
+      "preview_plan": {
+        "count": 17340,
+        "unique_sources": 17340,
+        "unique_destinations": 17340
+      }
+    }
+  },
+  "output_node_types": {
+    "3": "PhotoFolderOrganizer",
+    "5": "PreviewImage",
+    "4": "PreviewAny"
+  },
+  "workflow": "Photo Organizer - Multi-Branch",
+  "submitted_workflow_id": "8b2d374e-462e-4e04-8329-37aaf4c1d0a2",
+  "source": "Spark ComfyUI prompt history, organizer report viewer and uploaded Preview move-plan totals. Personal paths and filenames omitted.",
+  "upload_stage": {
+    "source": "README upload-stage screenshot",
+    "total_selected": 17340,
+    "uploaded_at_screenshot": 6853
+  },
+  "staging_observation": {
+    "files": 17340,
+    "bytes": 35742635086,
+    "first_file_mtime_utc": "2026-12-03T02:16:38.429Z",
+    "last_file_mtime_utc": "2026-12-03T03:09:19.911Z",
+    "file_write_span_seconds": 3161.482,
+    "scope": "Server filesystem observation after upload. First-to-last modification time of staged copies, excluding browser folder scan and any wait before Preview."
+  },
+  "timing_scope": "ComfyUI prompt execution, including organizer preparation, inference, grouping and downstream output nodes. Folder upload and browser Apply are outside this window.",
+  "prompt_elapsed_seconds": 1937.775,
+  "checks": {
+    "histogram_reconciles": true,
+    "group_totals_reconcile": true,
+    "unique_preview_sources_and_destinations_match_accepted_count": true
+  },
+  "accepted_photos_per_prompt_second": 8.948
+}

@@ -1,0 +1,114 @@
+{
+  "case": "pilot",
+  "manifest_sha256": "89d39141dbddf51695cc5cab99f9e54790e909760cca48a79de23eecae2b909f",
+  "cutoff": 0.13,
+  "selector": "Largest compatible engine",
+  "gpu": "NVIDIA GB10",
+  "torch": "2.13.0+cu130",
+  "tensorrt": "10.13.3.9",
+  "method": "One organizer Preview per case, fresh input crops and embeddings. Wall time includes engine selection, inference, grouping and contact sheet. Source staging is outside the window.",
+  "engine_inventory_before": {
+    "dinov3_vit7b16.plan": {
+      "bytes": 13447283868,
+      "device": 66306,
+      "inode": 58327435,
+      "mtime_ns": 1796239349179040189,
+      "ctime_ns": 1796239349346039132
+    },
+    "dinov3_vit7b16_batch4.plan": {
+      "bytes": 13448774012,
+      "device": 66306,
+      "inode": 55329353,
+      "mtime_ns": 1796257756675247178,
+      "ctime_ns": 1796257756852246886
+    },
+    "dinov3_vit7b16_batch8.plan": {
+      "bytes": 13448771212,
+      "device": 66306,
+      "inode": 55329362,
+      "mtime_ns": 1796257987782821829,
+      "ctime_ns": 1796257987951821490
+    },
+    "dinov3_vit7b16_batch16.plan": {
+      "bytes": 13448770740,
+      "device": 66306,
+      "inode": 22943721,
+      "mtime_ns": 1796258904551271543,
+      "ctime_ns": 1796259438552774048
+    },
+    "dinov3_vit7b16_batch32.plan": {
+      "bytes": 13448771012,
+      "device": 66306,
+      "inode": 55329373,
+      "mtime_ns": 1796259514156663771,
+      "ctime_ns": 1796259514323663520
+    }
+  },
+  "engine_inventory_unchanged_after": true,
+  "full": {
+    "ordered_paths_sha256": "602bd1bf4ae7130ec7bd556f2029ec505609b7a208869892200190fcb007d9cc",
+    "reference_groups_and_order_match": true,
+    "verified_readable_photos": 96,
+    "unreadable_fixture_photos": 0,
+    "preview_seconds": 23.9024670530016,
+    "selection_seconds": 12.167396558998007,
+    "actual_calls": 3,
+    "actual_batch_histogram": {
+      "32": 3
+    },
+    "last_batch": 32,
+    "report": "Run report\nRun scope: local\nVision backend: DINOv3 TensorRT\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 96\nAccepted photos: 96\nSkipped photos: 0\nSubmitted photos: 96\nRejected vectors: 0\nCalls: 3\nBatch sizes: 32\u00d73\nGPU memory: sampled process GPU memory: 13734.8 MiB (93 valid samples, 0.25 s interval; process-resident allocations)"
+  },
+  "tail": {
+    "ordered_paths_sha256": "e08decb161f766b25e5a32264cd0e0c5f62c2617f5c487f6c531b7e411683804",
+    "verified_readable_photos": 33,
+    "unreadable_fixture_photos": 0,
+    "preview_seconds": 8.53284439500203,
+    "selection_seconds": 2.3972336039987567,
+    "actual_calls": 2,
+    "actual_batch_histogram": {
+      "1": 1,
+      "32": 1
+    },
+    "last_batch": 1,
+    "report": "Run report\nRun scope: local\nVision backend: DINOv3 TensorRT\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 33\nAccepted photos: 33\nSkipped photos: 0\nSubmitted photos: 33\nRejected vectors: 0\nCalls: 2\nBatch sizes: 32\u00d71, 1\u00d71\nGPU memory: sampled process GPU memory: 13784.8 MiB (33 valid samples, 0.25 s interval; process-resident allocations)"
+  },
+  "one": {
+    "ordered_paths_sha256": "ea330f09fecc5533915c9faa9170194179cb53662ee23d07ac2cfaba1038b000",
+    "verified_readable_photos": 1,
+    "unreadable_fixture_photos": 0,
+    "preview_seconds": 8.854990660001931,
+    "selection_seconds": 4.208813598001143,
+    "actual_calls": 1,
+    "actual_batch_histogram": {
+      "1": 1
+    },
+    "last_batch": 1,
+    "report": "Run report\nRun scope: local\nVision backend: DINOv3 TensorRT\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 1\nAccepted photos: 1\nSkipped photos: 0\nSubmitted photos: 1\nRejected vectors: 0\nCalls: 1\nBatch sizes: 1\u00d71\nGPU memory: sampled process GPU memory: 13786.8 MiB (26 valid samples, 0.25 s interval; process-resident allocations)"
+  },
+  "mixed": {
+    "ordered_paths_sha256": "e08decb161f766b25e5a32264cd0e0c5f62c2617f5c487f6c531b7e411683804",
+    "verified_readable_photos": 33,
+    "unreadable_fixture_photos": 1,
+    "preview_seconds": 15.058182238000882,
+    "selection_seconds": 4.320446167002956,
+    "actual_calls": 2,
+    "actual_batch_histogram": {
+      "1": 1,
+      "32": 1
+    },
+    "last_batch": 1,
+    "report": "Run report\nRun scope: local\nVision backend: DINOv3 TensorRT\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 34\nAccepted photos: 33\nSkipped photos: 1\nSubmitted photos: 33\nRejected vectors: 0\nCalls: 2\nBatch sizes: 32\u00d71, 1\u00d71\nGPU memory: sampled process GPU memory: 13836.8 MiB (50 valid samples, 0.25 s interval; process-resident allocations)"
+  },
+  "empty": {
+    "ordered_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verified_readable_photos": 0,
+    "unreadable_fixture_photos": 0,
+    "preview_seconds": 4.348477471001388,
+    "selection_seconds": 4.311796979000064,
+    "actual_calls": 0,
+    "actual_batch_histogram": {},
+    "last_batch": null,
+    "report": "Run report\nRun scope: local\nVision backend: DINOv3 TensorRT\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 0\nAccepted photos: 0\nSkipped photos: 0\nSubmitted photos: 0\nRejected vectors: 0\nCalls: 0\nBatch sizes: none\nGPU memory: No inference measurement"
+  }
+}

@@ -10,6 +10,13 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("onnx", type=Path, help="ONNX graph beside its external weights")
     cli.add_argument("engine", type=Path, help="Destination dinov3_vit7b16.plan")
+    cli.add_argument(
+        "--max-batch-size",
+        choices=(1, 4, 8),
+        default=1,
+        type=int,
+        help="Largest image batch supported by the engine, default: 1",
+    )
     args = cli.parse_args()
     if not args.onnx.is_file():
         cli.error("The ONNX graph was not found.")
@@ -49,11 +56,15 @@ def main():
     config.builder_optimization_level = 0
     config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 4 * 1024**3)
     profile = builder.create_optimization_profile()
-    shape = (1, 3, 256, 256)
-    profile.set_shape(image.name, shape, shape, shape)
+    minimum_shape = (1, 3, 256, 256)
+    preferred_shape = (args.max_batch_size, 3, 256, 256)
+    profile.set_shape(image.name, minimum_shape, preferred_shape, preferred_shape)
     if config.add_optimization_profile(profile) < 0:
         raise SystemExit("TensorRT rejected the batch size profile.")
-    print(f"Building with TensorRT {trt.__version__}.", flush=True)
+    print(
+        f"Building with TensorRT {trt.__version__} for batches 1 through {args.max_batch_size}.",
+        flush=True,
+    )
     engine = builder.build_serialized_network(network, config)
     if engine is None:
         raise SystemExit("TensorRT could not build the engine.")

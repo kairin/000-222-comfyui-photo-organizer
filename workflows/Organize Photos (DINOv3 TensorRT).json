@@ -56,7 +56,7 @@
         "Node name for S&R": "CLIPVisionLoader"
       },
       "widgets_values": [
-        "clip_vision_h.safetensors"
+        "By Use/CLIP Vision/ViT-H-14/model.safetensors"
       ],
       "shape": 1
     },
@@ -196,7 +196,9 @@
       "properties": {
         "Node name for S&R": "PhotoOrganizerDinoLoader"
       },
-      "widgets_values": [],
+      "widgets_values": [
+        "Largest compatible engine"
+      ],
       "shape": 1
     }
   ],

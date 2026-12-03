@@ -18,7 +18,8 @@ const modeBypass = 4;
 const uploadingOrganizers = new Set();
 const previewPanels = new WeakMap();
 const progressNodes = new WeakMap();
-const backendSelections = new WeakMap();
+const legacyBackendSelection = new WeakSet();
+const legacyBackendRequests = new WeakMap();
 const runningPreviews = new Map();
 const photoCount = new Intl.NumberFormat();
 const chooseFolderHint = "Start with Choose local folder… and select a folder with images.";
@@ -27,9 +28,11 @@ const waitForUploadHint = "Wait until all photos are uploaded before pressing Ru
 function syncVisionLoaders(node) {
   const backend = node.widgets?.find(widget => widget.name === "vision_backend");
   if (!backend) return;
-  const toggle = node.widgets?.find(widget => widget.name === "use_tensorrt");
-  const useDino = toggle ? toggle.value === true : backend.value === dinoBackend;
-  const useAuto = !toggle && backend.value === autoBackend;
+  // The Boolean is a saved-workflow migration input.  A current selector is
+  // authoritative, so its default false value cannot turn saved Auto into
+  // CLIP before the server gets the chance to try the TensorRT loader.
+  const useDino = backend.value === dinoBackend;
+  const useAuto = backend.value === autoBackend;
   for (const [input, type, enabled] of [
     ["clip_vision", "CLIPVisionLoader", !useDino],
     ["dinov3_vision", dinoLoaderType, useDino || useAuto],
@@ -62,28 +65,36 @@ function selectedDinoEngine(node) {
 
 async function selectBackendOnLoad(node) {
   const backend = node.widgets?.find(widget => widget.name === "vision_backend");
-  const toggle = node.widgets?.find(widget => widget.name === "use_tensorrt");
-  const slot = node.findInputSlot("dinov3_vision");
-  const loader = slot >= 0 ? node.getInputNode(slot) : undefined;
-  if (!backend || (loader?.comfyClass ?? loader?.type) !== dinoLoaderType) return;
-  const request = {};
-  backendSelections.set(node, request);
-  const engine = selectedDinoEngine(node);
-  const query = engine === null ? "" : `?engine=${encodeURIComponent(engine ?? "")}`;
-  try {
-    const response = await api.fetchApi(`/photo-organizer/engine-availability${query}`);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const result = await response.json();
-    if (backendSelections.get(node) !== request) return;
-    backend.value = result.available ? dinoBackend : "CLIP ViT-H/14";
-    if (toggle) toggle.value = result.available;
-    syncVisionLoaders(node);
-    node.setDirtyCanvas(true, true);
-  } catch (error) {
-    if (backendSelections.get(node) === request) {
-      notify("warn", "Could not check the TensorRT engine", "Select a vision backend before running the workflow.");
+  if (!backend) return;
+  if (legacyBackendSelection.has(node)) {
+    const slot = node.findInputSlot("dinov3_vision");
+    const loader = slot >= 0 ? node.getInputNode(slot) : undefined;
+    if ((loader?.comfyClass ?? loader?.type) !== dinoLoaderType) {
+      syncVisionLoaders(node);
+      return;
     }
+    if (legacyBackendRequests.has(node)) return;
+    const request = {};
+    legacyBackendRequests.set(node, request);
+    const engine = selectedDinoEngine(node);
+    let available;
+    try {
+      const query = engine === null ? "" : `?engine=${encodeURIComponent(engine ?? "")}`;
+      const response = await api.fetchApi(`/photo-organizer/engine-availability${query}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      available = (await response.json()).available;
+    } catch {
+      available = false;
+    }
+    if (legacyBackendRequests.get(node) !== request) return;
+    legacyBackendRequests.delete(node);
+    if (!legacyBackendSelection.delete(node) || selectedDinoEngine(node) !== engine) return;
+    backend.value = available ? dinoBackend : "CLIP ViT-H/14";
   }
+  // Availability is only a metadata hint.  Do not replace a saved Auto
+  // request: compatibility is determined while the selected loader opens.
+  syncVisionLoaders(node);
+  node.setDirtyCanvas(true, true);
 }
 
 function notify(severity, summary, detail) {
@@ -116,6 +127,34 @@ async function uploadPhoto(file, name, destination) {
   }
 }
 
+const serverStepLabels = {
+  engine_selection: "Engine selection", scanning: "Folder scan", engine_loading: "Encoder loading",
+  preparing: "Photo preparation", encoding: "Encoding (organizer elapsed)", grouping: "Grouping",
+  contact_sheet: "Contact sheet", move_plan: "Move plan", server_move: "Server moves",
+};
+const browserStepLabels = {
+  scan: "Local folder scan", upload: "Upload", apply: "Apply", resume: "Resume", cleanup: "Server copy cleanup",
+};
+
+function makeBrowserTimings(update, clock = () => performance.now()) {
+  let active, start, elapsed = {};
+  function finish() {
+    if (active) elapsed[active] = (elapsed[active] ?? 0) + (clock() - start) / 1000;
+    active = undefined;
+    update(browserStepLabels, elapsed, undefined, true);
+  }
+  return {
+    reset() { elapsed = {}; finish(); },
+    begin(step) {
+      if (active) finish();
+      active = step;
+      start = clock();
+      update(browserStepLabels, elapsed, active);
+    },
+    finish,
+  };
+}
+
 function addProgressPanel(node, name, label, hidden = false) {
   const panel = document.createElement("section");
   panel.className = "photo-organizer-transfer-progress";
@@ -137,7 +176,9 @@ function addProgressPanel(node, name, label, hidden = false) {
   bar.style.width = "100%";
   const hint = document.createElement("div");
   hint.setAttribute("role", "status");
-  panel.append(heading, bar, hint);
+  const timing = document.createElement("div");
+  timing.style.whiteSpace = "pre-line";
+  panel.append(heading, bar, hint, timing);
   node.addDOMWidget(name, "custom", panel, {
     serialize: false, hideInPanel: true, getMinHeight: () => 76,
   });
@@ -151,6 +192,27 @@ function addProgressPanel(node, name, label, hidden = false) {
       bar.value = count;
       bar.setAttribute("aria-label", title);
     }
+  };
+  let timer;
+  render.timing = (labels, elapsed, active, done = false) => {
+    clearInterval(timer);
+    const received = performance.now();
+    const update = () => {
+      if (!panel.isConnected) clearInterval(timer);
+      const live = active ? (performance.now() - received) / 1000 : 0;
+      const lines = [];
+      for (const [step, label] of Object.entries(labels)) {
+        if (step === active) lines.push(`${label}: ${((elapsed[step] ?? 0) + live).toFixed(1)} s · running`);
+        else if (step in elapsed) lines.push(`${label}: ${elapsed[step].toFixed(1)} s`);
+        else if (done && Object.keys(elapsed).length) lines.push(`${label}: Skipped`);
+      }
+      if (!active && Object.keys(elapsed).length) {
+        lines.push(`Measured total: ${Object.values(elapsed).reduce((sum, value) => sum + value, 0).toFixed(1)} s`);
+      }
+      timing.textContent = lines.join("\n");
+    };
+    if (active) timer = setInterval(update, 200);
+    update();
   };
   render.panel = panel;
   return render;
@@ -168,6 +230,11 @@ function showPreviewProgress({ detail }) {
     panels.set(nodeId, panel);
   }
   const count = number => photoCount.format(number);
+  if (stage === "timing") {
+    panel.render(serverStepLabels[detail.active_step], "");
+    panel.timing(serverStepLabels, detail.timings, detail.active_step);
+    return;
+  }
   switch (stage) {
     case "scanning":
       panel.render("Scanning for photos", `${count(found)} found so far`);
@@ -184,6 +251,7 @@ function showPreviewProgress({ detail }) {
       panel.render("Building the contact sheet", `${count(prepared)} photos prepared`);
       break;
     case "ready":
+      panel.timing(serverStepLabels, detail.timings ?? {}, undefined, true);
       panel.render("Preview ready", `${count(prepared)} prepared · ${count(skipped)} skipped`);
       panels.delete(nodeId);
       if (!panels.size) runningPreviews.delete(prompt_id);
@@ -381,6 +449,20 @@ async function moveLocalPhotos(directory, run, moves, showProgress, files) {
 
 app.registerExtension({
   name: "PhotoOrganizer.Local",
+  beforeConfigureGraph(graphData) {
+    for (const node of graphData?.nodes ?? []) {
+      if ((node.comfyClass ?? node.type) !== organizerType) continue;
+      const values = node.widgets_values ?? [];
+      const saved = node.widgets_values_named?.use_tensorrt ?? values.find(value => typeof value === "boolean");
+      if (typeof saved !== "boolean") continue;
+      const backend = saved ? dinoBackend : "CLIP ViT-H/14";
+      const named = node.widgets_values_named ??= {};
+      named.vision_backend = backend;
+      if (values.length >= 4) values[3] = backend;
+      delete named.use_tensorrt;
+      if (typeof values[4] === "boolean") values[4] = null;
+    }
+  },
   setup() {
     api.addEventListener("photo_organizer.preview_progress", showPreviewProgress);
     for (const event of ["execution_error", "execution_interrupted", "execution_success"]) {
@@ -428,7 +510,8 @@ app.registerExtension({
       engine.callback = function (...args) {
         const result = onChange?.apply(this, args);
         for (const organizer of node.getOutputNodes?.(0) ?? []) {
-          backendSelections.delete(organizer);
+          legacyBackendRequests.delete(organizer);
+          legacyBackendSelection.delete(organizer);
           previewPanels.get(organizer)?.refreshLocalPreviewHint();
         }
         return result;
@@ -453,13 +536,18 @@ app.registerExtension({
     const backend = node.widgets.find(widget => widget.name === "vision_backend");
     const toggle = node.widgets.find(widget => widget.name === "use_tensorrt");
     if (backend && toggle) {
-      backend.type = "hidden";
-      backend.computeSize = () => [0, -4];
+      toggle.type = "hidden";
+      toggle.computeSize = () => [0, -4];
+      // Do not send the migration-only default false value to the current
+      // node API.  Explicit backend selection is the wire contract now.
+      toggle.serialize = false;
+      toggle.serializeValue = () => undefined;
+      toggle.value = undefined;
     }
     for (const widget of [similarity, backend, toggle].filter(Boolean)) {
       const onChange = widget.callback;
       widget.callback = function (...args) {
-        if (widget === backend || widget === toggle) backendSelections.delete(node);
+        if (widget === backend) legacyBackendSelection.delete(node);
         const result = onChange?.apply(this, args);
         if (widget === toggle && backend) backend.value = toggle.value ? dinoBackend : "CLIP ViT-H/14";
         if (widget === backend || widget === toggle) syncVisionLoaders(node);
@@ -481,9 +569,12 @@ app.registerExtension({
     function hasCurrentPreview() {
       const currentBackend = backend?.value ?? "CLIP ViT-H/14";
       const currentEngine = [dinoBackend, autoBackend].includes(currentBackend) ? selectedDinoEngine(node) : undefined;
+      const needsEngine = [dinoBackend, autoBackend].includes(currentBackend);
+      const selectorMatches = preview?.vision_engine == null
+        ? currentEngine === undefined : currentEngine !== undefined && currentEngine === preview.vision_engine;
       return preview && preview.similarity === Number(similarity.value)
         && preview.vision_backend === currentBackend
-        && (currentEngine === undefined || currentEngine === preview.vision_engine);
+        && (!needsEngine || selectorMatches);
     }
 
     function refreshLocalPreviewHint() {
@@ -516,9 +607,26 @@ app.registerExtension({
       return result;
     };
     const onConfigure = node.onConfigure;
-    node.onConfigure = function (...args) {
-      const result = onConfigure?.apply(this, args);
+    node.onConfigure = function (info, ...args) {
+      const result = onConfigure?.call(this, info, ...args);
+      // Old organizer graphs stored the Boolean in the final widget value.
+      // Translate it once to the current explicit selector.
+      const namedToggle = info?.widgets_values_named?.use_tensorrt;
+      const saved = namedToggle
+        ?? info?.widgets_values?.find(value => typeof value === "boolean");
+      const hasExplicitBackend = Object.hasOwn(info?.widgets_values_named ?? {}, "vision_backend")
+        || info?.widgets_values?.some(value => ["CLIP ViT-H/14", dinoBackend, autoBackend].includes(value));
+      // A Boolean in a saved graph is an old compatibility choice and
+      // historically takes precedence even if that graph also carried a
+      // backend value. New graphs omit it through `serialize = false`.
+      if (typeof saved === "boolean" && backend) {
+        backend.value = saved ? dinoBackend : "CLIP ViT-H/14";
+      } else if (!hasExplicitBackend) {
+        legacyBackendSelection.add(this);
+      }
+      if (toggle) toggle.value = undefined;
       queueMicrotask(() => {
+        if (legacyBackendSelection.has(this)) selectBackendOnLoad(this);
         refreshFolderHint();
         const size = this.computeSize();
         if (this.size[1] < size[1]) this.setSize([this.size[0], size[1]]);
@@ -528,6 +636,7 @@ app.registerExtension({
 
     async function cleanAppliedUpload() {
       try {
+        browserTimings.begin("cleanup");
         await removeServerCopies(selection.id, selection.cleanupToken);
         selection.cleanupPending = false;
         if (folder.value === selection.destination) {
@@ -542,6 +651,8 @@ app.registerExtension({
         notify("warn", "Local photos moved. Server cleanup pending.",
           `${error.message} Click Apply groups on this computer again to retry cleanup.`);
         return false;
+      } finally {
+        browserTimings.finish();
       }
     }
 
@@ -578,6 +689,8 @@ app.registerExtension({
         const directory = await window.showDirectoryPicker({ mode: "readwrite" });
         selection = undefined;
         preview = undefined;
+        browserTimings.reset();
+        browserTimings.begin("scan");
         showProgress("Checking folder for images…", waitForUploadHint);
         const files = new Map();
         for await (const entry of photos(directory)) {
@@ -589,6 +702,7 @@ app.registerExtension({
             "Choose a folder with photos outside By Theme. To regroup photos, choose a previous run folder inside By Theme.");
           return;
         }
+        browserTimings.begin("upload");
         const { id, folder: destination, cleanup_token: cleanupToken } = await startUpload();
         showProgress(`Uploading to the server · 0 of ${files.size}`, waitForUploadHint, 0, files.size);
         let uploaded = 0;
@@ -613,6 +727,7 @@ app.registerExtension({
           notify("error", "Could not prepare the local folder", error.message);
         }
       } finally {
+        browserTimings.finish();
         uploadingOrganizers.delete(node);
         transferInProgress = false;
       }
@@ -673,6 +788,7 @@ app.registerExtension({
           throw new Error("Write access to the folder is required.");
         }
         if (!window.confirm(`Move ${plan.moves.length} photos into By Theme inside "${directory.name}"?`)) return;
+        browserTimings.begin("apply");
         const byTheme = await directory.getDirectoryHandle(outputFolder, { create: true });
         const runName = new Date().toISOString().replaceAll(":", "-") + " " + crypto.randomUUID();
         const run = await byTheme.getDirectoryHandle(runName, { create: true });
@@ -692,6 +808,7 @@ app.registerExtension({
         showProgress("Could not apply groups", error.message);
         notify("error", "Could not apply the local move plan", error.message);
       } finally {
+        browserTimings.finish();
         transferInProgress = false;
       }
     }, { serialize: false });
@@ -730,6 +847,7 @@ app.registerExtension({
           const olderPlan = moves.some(move => move.size === undefined)
             ? "\nThis older plan uses the photos currently at its saved source paths." : "";
           if (!window.confirm(`Resume the saved move for ${moves.length} photos in "${directory.name}"?\n${outputFolder}/${run.name}${olderPlan}`)) return;
+          browserTimings.begin("resume");
           const result = await moveLocalPhotos(directory, run, moves, showProgress);
           await finishLocalMove(directory, run, moves.length, result);
         });
@@ -738,6 +856,7 @@ app.registerExtension({
         showProgress("Could not resume move", error.message);
         notify("error", "Could not resume the local move", error.message);
       } finally {
+        browserTimings.finish();
         transferInProgress = false;
       }
     }, { serialize: false });
@@ -751,7 +870,22 @@ app.registerExtension({
     }
     const showProgress = (...args) => mirrorProgress(transferPanel, "transfer", ...args);
     const showPreview = (...args) => mirrorProgress(previewPanel, "preview", ...args);
-    previewPanels.set(node, { folder, render: showPreview, refreshLocalPreviewHint });
+    function mirrorTiming(panel, kind, ...args) {
+      panel.timing(...args);
+      for (const target of node.getOutputNodes?.(0) ?? []) {
+        progressNodes.get(target)?.[kind].timing(...args);
+      }
+    }
+    const browserTimings = makeBrowserTimings((...args) => mirrorTiming(transferPanel, "transfer", ...args));
+    let latestServerTimings = {};
+    previewPanels.set(node, {
+      folder, render: showPreview, refreshLocalPreviewHint,
+      timing(labels, durations, active, done) {
+        latestServerTimings = durations;
+        mirrorTiming(previewPanel, "preview", labels, durations, active, done);
+      },
+      stopTiming() { mirrorTiming(previewPanel, "preview", serverStepLabels, latestServerTimings); },
+    });
     refreshFolderHint();
     const size = node.computeSize();
     if (node.size[1] < size[1]) node.setSize([node.size[0], size[1]]);

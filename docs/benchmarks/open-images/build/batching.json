@@ -1,0 +1,93 @@
+{
+  "input_count": 96,
+  "sample_sha256": "89d39141dbddf51695cc5cab99f9e54790e909760cca48a79de23eecae2b909f",
+  "threshold": 0.13,
+  "repetitions": 4,
+  "gpu": "NVIDIA GB10",
+  "torch": "2.13.0+cu130",
+  "tensorrt": "10.13.3.9",
+  "plans": {
+    "legacy": "/home/kkk/Apps/ComfyUI/models/photo_organizer/dinov3_vit7b16.plan",
+    "replacement": "/home/kkk/Apps/ComfyUI/models/photo_organizer/dinov3_vit7b16_batch8.plan"
+  },
+  "memory_note": "torch_cuda_allocator_peak_bytes excludes TensorRT allocations outside PyTorch's allocator. Process GPU memory sampled by PID via nvidia-smi approximately every 0.5 seconds.",
+  "results": {
+    "legacy_batch_1": {
+      "batch_size": 1,
+      "enqueues": 96,
+      "median_gpu_ms_per_image": 95.19748942057291,
+      "all_gpu_ms_per_image": [
+        95.1200459798177,
+        95.30421956380208,
+        95.19113159179688,
+        95.20384724934895
+      ],
+      "torch_cuda_allocator_peak_bytes": 78643200,
+      "sampled_process_gpu_peak_mib": 13191
+    },
+    "replacement_batch_1": {
+      "batch_size": 1,
+      "enqueues": 96,
+      "median_gpu_ms_per_image": 97.23583984375,
+      "all_gpu_ms_per_image": [
+        97.23356119791667,
+        97.17135620117188,
+        97.26929728190105,
+        97.23811848958333
+      ],
+      "torch_cuda_allocator_peak_bytes": 78643200,
+      "ordered_cosine_mean": 0.9999927878379822,
+      "ordered_cosine_min": 0.9999849796295166,
+      "grouping_pair_disagreements": 11,
+      "sampled_process_gpu_peak_mib": 13268
+    },
+    "replacement_batch_2": {
+      "batch_size": 2,
+      "enqueues": 48,
+      "median_gpu_ms_per_image": 79.13946533203125,
+      "all_gpu_ms_per_image": [
+        78.83442687988281,
+        79.14768981933594,
+        79.13124084472656,
+        79.21908060709636
+      ],
+      "torch_cuda_allocator_peak_bytes": 78643200,
+      "ordered_cosine_mean": 0.9999927878379822,
+      "ordered_cosine_min": 0.9999849796295166,
+      "grouping_pair_disagreements": 11,
+      "sampled_process_gpu_peak_mib": 13268
+    },
+    "replacement_batch_4": {
+      "batch_size": 4,
+      "enqueues": 24,
+      "median_gpu_ms_per_image": 78.14967600504558,
+      "all_gpu_ms_per_image": [
+        78.11915079752605,
+        78.00392659505208,
+        78.28123474121094,
+        78.18020121256511
+      ],
+      "torch_cuda_allocator_peak_bytes": 78643200,
+      "ordered_cosine_mean": 0.9999927878379822,
+      "ordered_cosine_min": 0.9999849796295166,
+      "grouping_pair_disagreements": 11,
+      "sampled_process_gpu_peak_mib": 13268
+    },
+    "replacement_batch_8": {
+      "batch_size": 8,
+      "enqueues": 12,
+      "median_gpu_ms_per_image": 79.43301391601562,
+      "all_gpu_ms_per_image": [
+        79.43527221679688,
+        79.43075561523438,
+        79.2054443359375,
+        79.57968139648438
+      ],
+      "torch_cuda_allocator_peak_bytes": 78643200,
+      "ordered_cosine_mean": 1.0,
+      "ordered_cosine_min": 0.9999995231628418,
+      "grouping_pair_disagreements": 0,
+      "sampled_process_gpu_peak_mib": 13268
+    }
+  }
+}

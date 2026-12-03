@@ -32,26 +32,29 @@ folder selected in the browser.
 | 4. Apply | Select **Apply groups on this computer** and confirm the move. | Photos go into a dated folder under `By Theme/` with a `move-plan.json`. The browser verifies each copy before removing its original and clears the server upload when all moves succeed. |
 
 <details>
-<summary>Upload, Preview, and Apply for 7,486 photos</summary>
+<summary>Upload, Preview, and Apply with step timings</summary>
 
-**Uploading.** The progress node shows 2,222 of 7,486 photos uploaded.
+**Upload complete.** The browser uploaded 13 photos in 0.5 s.
 
-![Photo Organizer uploading 2,222 of 7,486 photos with TensorRT selected](docs/preview-complete-4060-photos.png)
+![Thirteen photos ready to preview, with browser timing](docs/upload-complete-13-photos.png)
 
-**Upload complete.** All 7,486 photos are ready to preview.
+**Engine selection.** After **Run**, the server progress panel shows the
+elapsed time for the active step.
 
-![Photo Organizer showing 7,486 photos ready to preview](docs/upload-complete-7486-photos.png)
+![Live TensorRT engine selection timer](docs/engine-selection-13-photos.png)
 
-**After pressing Run.** The progress node shows 40 of 7,486 photos checked,
-with 40 prepared and 0 skipped. For a browser upload, this run prepares a
-preview. Use **Apply groups on this computer** to move the originals.
+**Preview ready.** The batch-32 engine processed all 13 photos in one call.
+At cutoff 0.94, 11 photos formed two groups and two were unmatched.
+Measured server steps took 13.4 s, including 10.0 s for engine selection,
+1.4 s for encoder loading, and 1.1 s for encoding.
 
-![Photo Organizer showing 40 of 7,486 photos checked, with 40 prepared and 0 skipped](docs/preparing-7486-photos.png)
+![Completed Preview with server step timings](docs/preview-ready-13-photos.png)
 
-**Applying groups.** The progress node shows 786 of 7,486 photos moved on
-this computer. The contact sheet is pixelated for privacy.
+**Apply complete.** The browser moved all 13 photos into `By Theme` and
+removed the temporary server copies. Apply took 0.4 s. The browser measured
+1.0 s across its steps. The measured totals exclude review and confirmation time.
 
-![Photo Organizer showing 786 of 7,486 photos moved on this computer](docs/applying-7486-photos.png)
+![Completed Apply with the browser and server timing summaries](docs/apply-complete-13-photos.png)
 
 </details>
 
@@ -69,6 +72,15 @@ server upload.
 ![Completed Apply showing 24 photos moved and the server copies removed](docs/apply-progress-4060-photos.png)
 
 </details>
+
+#### Step timings
+
+The progress panel shows the elapsed time for the active step. Completed steps
+keep their durations in the panel. The browser measures folder scan, upload,
+local moves, and cleanup. The server measures engine work, folder scan, photo
+preparation, encoding, grouping, the contact sheet, and any move plan or server
+moves. The browser and server display separate totals. Review and confirmation
+time fall outside these totals.
 
 #### Resume an interrupted move
 
@@ -144,17 +156,49 @@ ComfyUI's Python to run the builder with your own input and output paths.
 python tools/build_dinov3_engine.py /path/to/dinov3_vit7b16.onnx /path/to/ComfyUI/models/photo_organizer/dinov3_vit7b16.plan
 ```
 
+The default engine processes one photo for each TensorRT inference. To build a
+separate engine that accepts batches of up to eight photos, give it a distinct
+name and pass `--max-batch-size 8`:
+
+```text
+python tools/build_dinov3_engine.py /path/to/dinov3_vit7b16.onnx /path/to/ComfyUI/models/photo_organizer/dinov3_vit7b16_batch8.plan --max-batch-size 8
+```
+
+Keep all engines in `photo_organizer`. Existing workflows keep their saved
+engine choice. The new **Largest compatible engine** choice is opt-in.
+It selects one approved Meta CLS engine for one run. It then fills that engine
+with readable photos and sends one short final batch when necessary.
+
+The adapter checks the TensorRT profile and output shape. It keeps legacy
+batch-one plans valid. The run report shows the resolved filename, capacity,
+and actual enqueue sizes. Select a saved filename to retain its existing
+preparation boundary.
+
+The Spark experiment built target-specific 1–16 and 1–32 plans from the same
+ONNX graph and weights. These files remain separate from the public builder.
+The public builder exposes 1, 4, and 8. Read the [multi-batch workflow review](docs/benchmarks/open-images/multibatch-workflow-review.md)
+before you select a larger plan.
+
 Build and run the engine on the target NVIDIA system. Open the
 [TensorRT workflow](workflows/Organize%20Photos%20%28DINOv3%20TensorRT%29.json),
-and use the **engine** dropdown in **Load DINOv3 ViT-7B (TensorRT)**. If
-`ComfyUI/models/photo_organizer/dinov3_vit7b16.plan` exists, it appears first
-and is selected by default. Choose another entry to use a different engine.
-When the workflow opens, it checks the selected
-engine file. If the file exists and is nonempty, the organizer selects
-**DINOv3 TensorRT** and bypasses CLIP. Otherwise it selects **CLIP ViT-H/14**
-and bypasses DINOv3. Use the organizer's **use_tensorrt** toggle to switch
-between TensorRT and CLIP. The engine is checked for GPU and TensorRT compatibility
-when the workflow runs.
+set **Vision backend** to **Auto**, **DINOv3 TensorRT**, or **CLIP ViT-H/14**.
+The distributed example saves **Auto** and **Largest compatible engine**.
+Auto uses DINOv3 when the selected engine passes its run-time check. It uses
+CLIP when DINOv3 is unavailable. Select DINOv3 to report a DINOv3 failure.
+Select CLIP to use CLIP without a DINOv3 check. The old Boolean selection
+remains only for saved workflows. The browser converts it to the matching
+backend mode.
+
+Use the **engine** dropdown in **Load DINOv3 ViT-7B (TensorRT)** to select a
+saved filename or **Largest compatible engine**. The loader keeps the default
+filename first when it exists. Largest mode checks approved plan identity and
+run-time TensorRT compatibility before inference.
+
+Run **Preview** before you apply a move. Read the connected **PreviewAny**
+viewer after each run. It shows the backend, resolved engine, capacity, actual
+batch sizes, and sampled GPU-memory status. Run Preview again after you change
+the backend, engine, folder, or similarity. To return to an earlier choice,
+select its saved engine filename or select **CLIP ViT-H/14**.
 
 The loader lists `.plan` and `.engine` files under
 `ComfyUI/models/photo_organizer/`, including its subfolders. To use another
@@ -171,8 +215,8 @@ organizer_engines:
 
 DINOv3 represents each photo with 4,096 numbers. The organizer compares these
 embeddings to group similar photos. Use **Preview** on the same folder with
-each setting of the **CLIP / TensorRT** toggle. Check the **Vision backend**
-line in **Review group assignments** after each run.
+each **Vision backend** mode. Check the backend and resolved engine fields in
+**Review group assignments** after each run.
 
 The similarity control accepts values from 0.00 to 0.98. Adjust the cutoff
 for each engine and compare the contact sheets. In the 10,000-photo benchmark,
@@ -188,8 +232,13 @@ Both cutoffs came from the wider search on the validation set.
 At batch 1, TensorRT used **26.1% less GPU time per photo** than PyTorch SDPA.
 PyTorch SDPA at batch 8 processed the most photos per second. These timings cover GPU
 inference and exclude decoding, uploads, grouping, and file moves.
+Separate direct TensorRT experiments on the 96-photo pilot found batch 8 had
+the highest observed throughput per GiB among the 1, 8, 16, and 32 profile
+experiments. The batch-32 engine preserved grouping at the tested cutoff, but
+was slower and used more observed memory than batch 8 in the matched cohort.
 See the [DINOv3 benchmark and evidence](docs/benchmarks/open-images/README.md)
-for the timing method, FP32 fidelity checks, and results from both datasets.
+for historical timing cohorts, the maximum-capacity organizer pilot, memory
+scope, fidelity results, and related research.
 
 ## Development
 

@@ -1,0 +1,137 @@
+{
+  "method": "Real isolated Spark Preview, upload and server Move checks plus connected browser evidence.",
+  "verified": true,
+  "baseline": {
+    "source": "/home/kkk/Apps/ComfyUI/custom_nodes/photo_organizer",
+    "explicit_eight_calls": [
+      8,
+      8,
+      8,
+      8,
+      1
+    ],
+    "baseline_explicit_eight_calls": [
+      8,
+      8,
+      8,
+      8,
+      1
+    ],
+    "ordered_paths_match": true,
+    "group_memberships_match": true,
+    "contact_sheet_match": true,
+    "move_plan_match": true,
+    "move_count": 33,
+    "explicit_eight_contact_sheet_sha256": "4837a30eb3d94d207e00c8df63109e0b907ee48887d4929a792ee5fb80ec8638"
+  },
+  "backends": {
+    "manual_missing_fails": true,
+    "manual_missing_error": "Install compat-missing-43be73b287fc484b5aad3a6d.plan in a ComfyUI photo_organizer model folder.",
+    "auto_fallback_clip": true,
+    "auto_without_fallback_fails": true,
+    "auto_without_fallback_error": "Auto could not open the TensorRT engine. Install a compatible engine or select an installed CLIP Vision model for fallback.",
+    "forced_clip": true,
+    "clip_model": "/home/kkk/Apps/ComfyUI/models/clip_vision/By Use/CLIP Vision/ViT-H-14/model.safetensors"
+  },
+  "empty": {
+    "zero_calls": true,
+    "no_moves": true,
+    "report": "<empty input>\nSimilarity threshold: 0.13\nImages evaluated: 0\nVision backend: DINOv3 TensorRT\n0 images in 0 groups · 0 unmatched\nTensorRT engine: dinov3_vit7b16_batch8.plan\nNo images to move.\nRun report\nRun scope: local\nVision backend: DINOv3 TensorRT\nEngine selection: dinov3_vit7b16_batch8.plan\nTensorRT engine: dinov3_vit7b16_batch8.plan\nPhotos discovered: 0\nAccepted photos: 0\nSkipped photos: 0\nSubmitted photos: 0\nRejected vectors: 0\nCalls: 0\nBatch sizes: none\nGPU memory: No inference measurement"
+  },
+  "server_move": {
+    "reviewed_moves_match": true,
+    "source_changes_only_reviewed": true,
+    "moved_count": 3,
+    "reviewed_moves": [
+      {
+        "from": "041c3baee925befd.jpg",
+        "to": "Theme 01/041c3baee925befd.jpg"
+      },
+      {
+        "from": "09554693d2ff94c0.jpg",
+        "to": "Theme 01/09554693d2ff94c0.jpg"
+      },
+      {
+        "from": "0b181999f59775db.jpg",
+        "to": "Theme 01/0b181999f59775db.jpg"
+      }
+    ],
+    "actual_moves": [
+      {
+        "from": "041c3baee925befd.jpg",
+        "to": "Theme 01/041c3baee925befd.jpg"
+      },
+      {
+        "from": "09554693d2ff94c0.jpg",
+        "to": "Theme 01/09554693d2ff94c0.jpg"
+      },
+      {
+        "from": "0b181999f59775db.jpg",
+        "to": "Theme 01/0b181999f59775db.jpg"
+      }
+    ],
+    "source_sha256": {
+      "041c3baee925befd.jpg": "734869e2893ae378a5e1fa4aafd2ee7327c4d821abeee3b439c80b925e25f4d1",
+      "09554693d2ff94c0.jpg": "833b479f8ad796dcf80ef01cbbc15d59a4a4350aaa70833f475297f36845a9a8",
+      "0b181999f59775db.jpg": "d6e15e22d7a61338fd7415c9388c80b4b4ab2803ee8fe652098d187fec3063db"
+    }
+  },
+  "upload": {
+    "preview_envelope": true,
+    "planned_upload_move_count": 3,
+    "cleanup_status": 204,
+    "cleanup_complete": true,
+    "apply_moves_match": true
+  },
+  "browser": {
+    "backend_modes": {
+      "DINOv3 TensorRT": [
+        4,
+        0
+      ],
+      "CLIP ViT-H/14": [
+        0,
+        4
+      ],
+      "Auto (prefer TensorRT)": [
+        0,
+        0
+      ]
+    },
+    "shared_loader_links_preserved": true,
+    "viewer_replaces_report": true,
+    "viewer_batches": [
+      [
+        32,
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "stale_preview_rejected": true,
+    "preview_without_report_viewer": true,
+    "apply_uses_previewed_plan": true,
+    "upload_cleaned": true,
+    "bytes_match": true,
+    "move_manifest_matches": true,
+    "reviewed_moves": [
+      {
+        "from": "first.png",
+        "to": "Theme 01/first.png"
+      },
+      {
+        "from": "nested/second.png",
+        "to": "Theme 01/second.png"
+      }
+    ],
+    "uploaded_image_http_status": {
+      "before_apply": 200,
+      "after_apply": 404
+    },
+    "viewer_reports": [
+      "Run report\nRun scope: ea7f5a76-8b6e-4972-b314-37be14d4d5b2/3\nVision backend: DINOv3 TensorRT\nRequested backend: Auto (prefer TensorRT)\nEngine selection: Largest compatible engine\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 33\nAccepted photos: 33\nSkipped photos: 0\nSubmitted photos: 33\nRejected vectors: 0\nCalls: 2\nBatch sizes: 32×1, 1×1\nGPU memory: peak sampled process GPU memory: 13750.8 MiB (47 valid samples, 0.25 s interval, includes process-resident allocations)",
+      "Run report\nRun scope: 8c14d05d-8615-4806-be33-72038b339e67/3\nVision backend: DINOv3 TensorRT\nRequested backend: Auto (prefer TensorRT)\nEngine selection: Largest compatible engine\nTensorRT engine: dinov3_vit7b16_batch32.plan\nCapacity: 32\nPhotos discovered: 1\nAccepted photos: 1\nSkipped photos: 0\nSubmitted photos: 1\nRejected vectors: 0\nCalls: 1\nBatch sizes: 1×1\nGPU memory: peak sampled process GPU memory: 13684.8 MiB (13 valid samples, 0.25 s interval, includes process-resident allocations)"
+    ]
+  }
+}
