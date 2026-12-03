@@ -50,6 +50,13 @@ Measured server steps took 13.4 s, including 10.0 s for engine selection,
 
 ![Completed Preview with server step timings](docs/preview-ready-13-photos.png)
 
+The contact sheet shows the closest scores on either side of the 0.94 cutoff.
+The photo that scored 0.967 joined its best group. The photo that scored 0.939
+started a new group. The resulting groups contain seven and four photos, with
+two unmatched.
+
+![Contact sheet showing cutoff examples and group counts for the 13-photo run](docs/contact-sheet-13-photos.png)
+
 **Apply complete.** The browser moved all 13 photos into `By Theme` and
 removed the temporary server copies. Apply took 0.4 s. The browser measured
 1.0 s across its steps. The measured totals exclude review and confirmation time.
