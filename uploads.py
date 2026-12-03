@@ -10,7 +10,7 @@ from aiohttp import web
 import folder_paths
 from server import PromptServer
 
-from .dinov3 import DinoTensorRT
+from .dinov3 import DinoTensorRT, LARGEST_ENGINE
 
 UPLOADS = "photo-organizer-uploads"
 UPLOAD_ID = re.compile(r"[a-f0-9]{32}")
@@ -23,8 +23,12 @@ TOKEN_HEADER = "X-Photo-Organizer-Cleanup"
 async def engine_availability(request):
     engine = request.query.get("engine")
     try:
-        path = DinoTensorRT(engine).engine_path()
-        available = path.is_file() and path.stat().st_size > 0
+        loader = DinoTensorRT(engine)
+        if engine == LARGEST_ENGINE:
+            available = loader.has_largest_candidate()
+        else:
+            path = loader.engine_path()
+            available = path.is_file() and path.stat().st_size > 0
     except (OSError, RuntimeError, ValueError):
         available = False
     return web.json_response({"available": available})

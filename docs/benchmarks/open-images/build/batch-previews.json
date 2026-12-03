@@ -1,0 +1,484 @@
+{
+  "sample": "/tmp/open-images-dinov3.NsoRPe/sample.csv",
+  "input_count": 96,
+  "similarity": 0.13,
+  "reference_preview": {
+    "output_order": [
+      "041c3baee925befd.jpg",
+      "07d9514871b2f137.jpg",
+      "09554693d2ff94c0.jpg",
+      "09c3faff834a3d38.jpg",
+      "0b181999f59775db.jpg",
+      "0b4e270f5c83a133.jpg",
+      "112f56bfff7c599f.jpg",
+      "133c79c011373d24.jpg",
+      "1524b0919466c2f1.jpg",
+      "1527c90ef4c52e0f.jpg",
+      "15b6f84812978db6.jpg",
+      "15d044562f3a5dd0.jpg",
+      "1690d5d5bb1ca19a.jpg",
+      "18e4dd6ee19eb947.jpg",
+      "1b3172fff052569c.jpg",
+      "1cf7b6591e1681fe.jpg",
+      "2348bb01eaece32a.jpg",
+      "258bb4bd49e63b3a.jpg",
+      "2756fb2c2948134a.jpg",
+      "279228f6d7f008e5.jpg",
+      "2adab7f7f79ae40a.jpg",
+      "2c08e140e00f5fdc.jpg",
+      "2d159a14573cf95b.jpg",
+      "305d11c1ebe36d53.jpg",
+      "3070bed07f1a7adc.jpg",
+      "3680bce5527b2efe.jpg",
+      "38b899565f598adc.jpg",
+      "3b217f34eccf84e0.jpg",
+      "3c4bd4392a622b2d.jpg",
+      "3c6c6ce8aad32d04.jpg",
+      "3ce9353aae8238b1.jpg",
+      "415ad32b8064f15c.jpg",
+      "475363d16d70a270.jpg",
+      "47829d3a0533fa64.jpg",
+      "49800eddc141cf27.jpg",
+      "4b76b35cd4d63ce3.jpg",
+      "4e41f20dc0f29561.jpg",
+      "5298fb0064c9d18f.jpg",
+      "54dbfdadde0e2fe6.jpg",
+      "553e2dbc423f42a2.jpg",
+      "5886c110a8453d7d.jpg",
+      "5f6e5d6c4fd84327.jpg",
+      "6846362f1886223e.jpg",
+      "6e7e04ce669f9898.jpg",
+      "6e8138f7e9ced8a7.jpg",
+      "70c56fae91ec8584.jpg",
+      "7922a75b9b15d4ff.jpg",
+      "79f6719e8e20f394.jpg",
+      "7af863569ec4a543.jpg",
+      "7cbacf6911368111.jpg",
+      "86291eee68f3b6f4.jpg",
+      "8987951815d36f77.jpg",
+      "8a04068438f7a61f.jpg",
+      "8a2a44b291ef8582.jpg",
+      "9370a4b5fdfb8e60.jpg",
+      "94800f5f3373abeb.jpg",
+      "960c9a162b2b56b1.jpg",
+      "a08879022a39d80e.jpg",
+      "a37975f2d8eb65d2.jpg",
+      "a52d7879d01b7465.jpg",
+      "a555d218a3e96740.jpg",
+      "a6d31d4df7e598f0.jpg",
+      "a76339c122dbfce8.jpg",
+      "a7a4e7f7570a7e2a.jpg",
+      "a7d8e92c01dd4b3c.jpg",
+      "a7e08e8c16a547b8.jpg",
+      "ae4bb45def2fcab0.jpg",
+      "affd4eb9f5f9e8b1.jpg",
+      "b4a3d624b2a819f0.jpg",
+      "b5926c18949a9262.jpg",
+      "b6484c3ee88a9a9b.jpg",
+      "bbc1921cc7fb24fb.jpg",
+      "bc80b847a0985dd4.jpg",
+      "be424baacb8e7d39.jpg",
+      "bfe4d671e7471e19.jpg",
+      "c40fcea8e1868765.jpg",
+      "c431603fbfc7540d.jpg",
+      "c9ff67b170fcf77c.jpg",
+      "cb3bf3a4c2945191.jpg",
+      "cf13fbb4095a9431.jpg",
+      "d2fdb222d43730bc.jpg",
+      "d6522c76c152bff0.jpg",
+      "d86d03dd0fa4586a.jpg",
+      "dd726269c494b041.jpg",
+      "def4eddea9ceed49.jpg",
+      "e6c359d79aa701b6.jpg",
+      "e82340afea037404.jpg",
+      "ec818b92c27e5cbd.jpg",
+      "ef4e4cbc97dc07d1.jpg",
+      "f0f117684f9dd57e.jpg",
+      "f396780361228226.jpg",
+      "f57299a55fcb6fd8.jpg",
+      "f70e3e9e09d8f672.jpg",
+      "f750b4f0ee8b0ace.jpg",
+      "fdd2cebd058a0a43.jpg",
+      "fed5ef790d653fde.jpg"
+    ],
+    "group_memberships": {
+      "Theme 01": [
+        "1524b0919466c2f1.jpg",
+        "1cf7b6591e1681fe.jpg",
+        "2c08e140e00f5fdc.jpg",
+        "38b899565f598adc.jpg",
+        "3c4bd4392a622b2d.jpg",
+        "3ce9353aae8238b1.jpg",
+        "475363d16d70a270.jpg",
+        "4b76b35cd4d63ce3.jpg",
+        "5f6e5d6c4fd84327.jpg",
+        "6e7e04ce669f9898.jpg",
+        "8987951815d36f77.jpg",
+        "b4a3d624b2a819f0.jpg",
+        "bbc1921cc7fb24fb.jpg",
+        "bc80b847a0985dd4.jpg",
+        "bfe4d671e7471e19.jpg",
+        "c9ff67b170fcf77c.jpg",
+        "cb3bf3a4c2945191.jpg",
+        "cf13fbb4095a9431.jpg",
+        "def4eddea9ceed49.jpg",
+        "f57299a55fcb6fd8.jpg"
+      ],
+      "Theme 02": [
+        "258bb4bd49e63b3a.jpg",
+        "2d159a14573cf95b.jpg",
+        "3680bce5527b2efe.jpg",
+        "49800eddc141cf27.jpg",
+        "4e41f20dc0f29561.jpg",
+        "54dbfdadde0e2fe6.jpg",
+        "70c56fae91ec8584.jpg",
+        "a08879022a39d80e.jpg",
+        "b5926c18949a9262.jpg",
+        "b6484c3ee88a9a9b.jpg",
+        "c431603fbfc7540d.jpg",
+        "dd726269c494b041.jpg",
+        "ec818b92c27e5cbd.jpg",
+        "f0f117684f9dd57e.jpg"
+      ],
+      "Theme 03": [
+        "2348bb01eaece32a.jpg",
+        "2756fb2c2948134a.jpg",
+        "3c6c6ce8aad32d04.jpg",
+        "6e8138f7e9ced8a7.jpg",
+        "7af863569ec4a543.jpg",
+        "960c9a162b2b56b1.jpg",
+        "ae4bb45def2fcab0.jpg",
+        "c40fcea8e1868765.jpg"
+      ],
+      "Theme 04": [
+        "112f56bfff7c599f.jpg",
+        "1b3172fff052569c.jpg",
+        "79f6719e8e20f394.jpg",
+        "94800f5f3373abeb.jpg",
+        "a37975f2d8eb65d2.jpg",
+        "a7a4e7f7570a7e2a.jpg",
+        "d86d03dd0fa4586a.jpg"
+      ],
+      "Theme 05": [
+        "2adab7f7f79ae40a.jpg",
+        "3070bed07f1a7adc.jpg",
+        "5886c110a8453d7d.jpg",
+        "86291eee68f3b6f4.jpg",
+        "8a2a44b291ef8582.jpg",
+        "9370a4b5fdfb8e60.jpg",
+        "e6c359d79aa701b6.jpg"
+      ],
+      "Theme 06": [
+        "15b6f84812978db6.jpg",
+        "279228f6d7f008e5.jpg",
+        "5298fb0064c9d18f.jpg",
+        "8a04068438f7a61f.jpg",
+        "affd4eb9f5f9e8b1.jpg"
+      ],
+      "Theme 07": [
+        "09554693d2ff94c0.jpg",
+        "09c3faff834a3d38.jpg",
+        "553e2dbc423f42a2.jpg",
+        "be424baacb8e7d39.jpg"
+      ],
+      "Theme 08": [
+        "0b181999f59775db.jpg",
+        "47829d3a0533fa64.jpg",
+        "f396780361228226.jpg",
+        "f70e3e9e09d8f672.jpg"
+      ],
+      "Theme 09": [
+        "415ad32b8064f15c.jpg",
+        "a7e08e8c16a547b8.jpg",
+        "d2fdb222d43730bc.jpg",
+        "f750b4f0ee8b0ace.jpg"
+      ],
+      "Theme 10": [
+        "041c3baee925befd.jpg",
+        "fed5ef790d653fde.jpg"
+      ],
+      "Theme 11": [
+        "15d044562f3a5dd0.jpg",
+        "a555d218a3e96740.jpg"
+      ],
+      "Theme 12": [
+        "6846362f1886223e.jpg",
+        "a52d7879d01b7465.jpg"
+      ],
+      "Theme 13": [
+        "7cbacf6911368111.jpg",
+        "ef4e4cbc97dc07d1.jpg"
+      ],
+      "Theme 14": [
+        "a6d31d4df7e598f0.jpg",
+        "e82340afea037404.jpg"
+      ],
+      "Unmatched": [
+        "07d9514871b2f137.jpg",
+        "0b4e270f5c83a133.jpg",
+        "133c79c011373d24.jpg",
+        "1527c90ef4c52e0f.jpg",
+        "1690d5d5bb1ca19a.jpg",
+        "18e4dd6ee19eb947.jpg",
+        "305d11c1ebe36d53.jpg",
+        "3b217f34eccf84e0.jpg",
+        "7922a75b9b15d4ff.jpg",
+        "a76339c122dbfce8.jpg",
+        "a7d8e92c01dd4b3c.jpg",
+        "d6522c76c152bff0.jpg",
+        "fdd2cebd058a0a43.jpg"
+      ]
+    }
+  },
+  "legacy_batch_1": {
+    "elapsed_seconds": 11.513267442998767,
+    "report": {
+      "images": "Images evaluated: 96",
+      "groups": "83 images in 14 groups \u00b7 13 unmatched",
+      "skipped": null
+    },
+    "enqueue_shape_histogram": {
+      "1": 96
+    }
+  },
+  "replacement_batches": {
+    "1": {
+      "elapsed_seconds": 11.373227308999049,
+      "report": {
+        "images": "Images evaluated: 96",
+        "groups": "83 images in 14 groups \u00b7 13 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {
+        "1": 96
+      }
+    },
+    "2": {
+      "elapsed_seconds": 9.592036897000071,
+      "report": {
+        "images": "Images evaluated: 96",
+        "groups": "83 images in 14 groups \u00b7 13 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {
+        "2": 48
+      }
+    },
+    "4": {
+      "elapsed_seconds": 9.541378813002666,
+      "report": {
+        "images": "Images evaluated: 96",
+        "groups": "83 images in 14 groups \u00b7 13 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {
+        "4": 24
+      }
+    },
+    "8": {
+      "elapsed_seconds": 9.640207508000458,
+      "report": {
+        "images": "Images evaluated: 96",
+        "groups": "83 images in 14 groups \u00b7 13 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {
+        "8": 12
+      }
+    }
+  },
+  "comparison_to_legacy": {
+    "1": {
+      "shape_matches": true,
+      "order_matches": true,
+      "ordered_cosine_mean": 0.9999925494194031,
+      "ordered_cosine_min": 0.9999842643737793,
+      "group_memberships_match": false,
+      "changed_group_memberships": {
+        "Theme 03": [
+          "112f56bfff7c599f.jpg",
+          "1b3172fff052569c.jpg",
+          "79f6719e8e20f394.jpg",
+          "94800f5f3373abeb.jpg",
+          "a37975f2d8eb65d2.jpg",
+          "a7a4e7f7570a7e2a.jpg",
+          "d86d03dd0fa4586a.jpg"
+        ],
+        "Theme 04": [
+          "2348bb01eaece32a.jpg",
+          "2756fb2c2948134a.jpg",
+          "3c6c6ce8aad32d04.jpg",
+          "6e8138f7e9ced8a7.jpg",
+          "7af863569ec4a543.jpg",
+          "960c9a162b2b56b1.jpg",
+          "ae4bb45def2fcab0.jpg"
+        ],
+        "Theme 06": [
+          "0b181999f59775db.jpg",
+          "47829d3a0533fa64.jpg",
+          "c40fcea8e1868765.jpg",
+          "f396780361228226.jpg",
+          "f70e3e9e09d8f672.jpg"
+        ],
+        "Theme 07": [
+          "15b6f84812978db6.jpg",
+          "279228f6d7f008e5.jpg",
+          "5298fb0064c9d18f.jpg",
+          "8a04068438f7a61f.jpg",
+          "affd4eb9f5f9e8b1.jpg"
+        ],
+        "Theme 08": [
+          "09554693d2ff94c0.jpg",
+          "09c3faff834a3d38.jpg",
+          "553e2dbc423f42a2.jpg",
+          "be424baacb8e7d39.jpg"
+        ]
+      }
+    },
+    "2": {
+      "shape_matches": true,
+      "order_matches": true,
+      "ordered_cosine_mean": 0.9999925494194031,
+      "ordered_cosine_min": 0.9999842643737793,
+      "group_memberships_match": false,
+      "changed_group_memberships": {
+        "Theme 03": [
+          "112f56bfff7c599f.jpg",
+          "1b3172fff052569c.jpg",
+          "79f6719e8e20f394.jpg",
+          "94800f5f3373abeb.jpg",
+          "a37975f2d8eb65d2.jpg",
+          "a7a4e7f7570a7e2a.jpg",
+          "d86d03dd0fa4586a.jpg"
+        ],
+        "Theme 04": [
+          "2348bb01eaece32a.jpg",
+          "2756fb2c2948134a.jpg",
+          "3c6c6ce8aad32d04.jpg",
+          "6e8138f7e9ced8a7.jpg",
+          "7af863569ec4a543.jpg",
+          "960c9a162b2b56b1.jpg",
+          "ae4bb45def2fcab0.jpg"
+        ],
+        "Theme 06": [
+          "0b181999f59775db.jpg",
+          "47829d3a0533fa64.jpg",
+          "c40fcea8e1868765.jpg",
+          "f396780361228226.jpg",
+          "f70e3e9e09d8f672.jpg"
+        ],
+        "Theme 07": [
+          "15b6f84812978db6.jpg",
+          "279228f6d7f008e5.jpg",
+          "5298fb0064c9d18f.jpg",
+          "8a04068438f7a61f.jpg",
+          "affd4eb9f5f9e8b1.jpg"
+        ],
+        "Theme 08": [
+          "09554693d2ff94c0.jpg",
+          "09c3faff834a3d38.jpg",
+          "553e2dbc423f42a2.jpg",
+          "be424baacb8e7d39.jpg"
+        ]
+      }
+    },
+    "4": {
+      "shape_matches": true,
+      "order_matches": true,
+      "ordered_cosine_mean": 0.9999925494194031,
+      "ordered_cosine_min": 0.9999842643737793,
+      "group_memberships_match": false,
+      "changed_group_memberships": {
+        "Theme 03": [
+          "112f56bfff7c599f.jpg",
+          "1b3172fff052569c.jpg",
+          "79f6719e8e20f394.jpg",
+          "94800f5f3373abeb.jpg",
+          "a37975f2d8eb65d2.jpg",
+          "a7a4e7f7570a7e2a.jpg",
+          "d86d03dd0fa4586a.jpg"
+        ],
+        "Theme 04": [
+          "2348bb01eaece32a.jpg",
+          "2756fb2c2948134a.jpg",
+          "3c6c6ce8aad32d04.jpg",
+          "6e8138f7e9ced8a7.jpg",
+          "7af863569ec4a543.jpg",
+          "960c9a162b2b56b1.jpg",
+          "ae4bb45def2fcab0.jpg"
+        ],
+        "Theme 06": [
+          "0b181999f59775db.jpg",
+          "47829d3a0533fa64.jpg",
+          "c40fcea8e1868765.jpg",
+          "f396780361228226.jpg",
+          "f70e3e9e09d8f672.jpg"
+        ],
+        "Theme 07": [
+          "15b6f84812978db6.jpg",
+          "279228f6d7f008e5.jpg",
+          "5298fb0064c9d18f.jpg",
+          "8a04068438f7a61f.jpg",
+          "affd4eb9f5f9e8b1.jpg"
+        ],
+        "Theme 08": [
+          "09554693d2ff94c0.jpg",
+          "09c3faff834a3d38.jpg",
+          "553e2dbc423f42a2.jpg",
+          "be424baacb8e7d39.jpg"
+        ]
+      }
+    },
+    "8": {
+      "shape_matches": true,
+      "order_matches": true,
+      "ordered_cosine_mean": 0.9999997019767761,
+      "ordered_cosine_min": 0.9999991059303284,
+      "group_memberships_match": true,
+      "changed_group_memberships": {}
+    }
+  },
+  "edge_cases": {
+    "empty": {
+      "elapsed_seconds": 0.004834216000745073,
+      "report": {
+        "images": "Images evaluated: 0",
+        "groups": "0 images in 0 groups \u00b7 0 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {}
+    },
+    "one_readable": {
+      "elapsed_seconds": 1.3973199840002053,
+      "report": {
+        "images": "Images evaluated: 1",
+        "groups": "0 images in 0 groups \u00b7 1 unmatched",
+        "skipped": null
+      },
+      "enqueue_shape_histogram": {
+        "1": 1
+      }
+    },
+    "seven_readable_one_unreadable": {
+      "elapsed_seconds": 1.9324733930006914,
+      "report": {
+        "images": "Images evaluated: 7",
+        "groups": "2 images in 1 groups \u00b7 5 unmatched",
+        "skipped": "Skipped or failed: 1"
+      },
+      "enqueue_shape_histogram": {
+        "7": 1
+      }
+    },
+    "interruption": {
+      "raised": "KeyboardInterrupt",
+      "message": "preview driver interruption before final TensorRT chunk",
+      "production_check_calls": 4
+    }
+  },
+  "verification": {
+    "preview_only": true,
+    "legacy_engine": "dinov3_vit7b16.plan",
+    "batch_engine": "dinov3_vit7b16_batch8.plan"
+  }
+}

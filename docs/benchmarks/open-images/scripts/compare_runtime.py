@@ -11,24 +11,15 @@ from statistics import median
 from time import perf_counter
 
 import numpy as np
-from PIL import Image, ImageOps
 import tensorrt_bindings as trt
 import torch
 import torch.nn.functional as F
-from transformers import AutoModel
-
-
-def preprocess(path):
-    with Image.open(path) as source:
-        image = ImageOps.exif_transpose(source).convert("RGB")
-    width, height = image.size
-    short = min(width, height)
-    image = image.resize((width * 256 // short, height * 256 // short), Image.Resampling.BICUBIC)
-    left, top = round((image.width - 256) / 2), round((image.height - 256) / 2)
-    return np.asarray(image.crop((left, top, left + 256, top + 256)))
+from image_preprocess import preprocess
 
 
 def main():
+    from transformers import AutoModel
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--engine", type=Path, required=True)
